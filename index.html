@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Conejera Finanzas 🐰❤️🐰</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel para compilar JSX en el navegador -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased">
+  <div id="root"></div>
+
+  <!-- Firebase SDK (Modular v11.6.1) expuesto en window.FirebaseSDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.FirebaseSDK = {
+      initializeApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs
+    };
+    window.dispatchEvent(new Event("firebase-sdk-ready"));
+  </script>
+
+  <!-- Código completo de la aplicación -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // ============================================================================
+    // ICONOS SVG LIGEROS (SIN DEPENDENCIAS EXTERNAS)
+    // ============================================================================
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const icons = {
+        wallet: <><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></>,
+        calendar: <><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></>,
+        check: <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>,
+        circle: <circle cx="12" cy="12" r="10"/>,
+        plus: <><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></>,
+        trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></>,
+        piggy: <><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></>,
+        handCoins: <><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></>,
+        listTodo: <><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></>,
+        plane: <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>,
+        whatsapp: <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>,
+        chevronDown: <polyline points="6 9 12 15 18 9"/>,
+        chevronUp: <polyline points="18 15 12 9 6 15"/>,
+        sparkles: <><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></>,
+        trendingUp: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></>,
+        swap: <><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></>,
+        home: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,
+        paw: <><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></>,
+        card: <><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></>,
+        car: <><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></>,
+        heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
+        user: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+        x: <><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></>,
+        reset: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></>
+      };
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {icons[name] || null}
+        </svg>
+      );
+    };
+
+    // ============================================================================
+    // CONFIGURACIÓN DE FIREBASE (REEMPLAZA CON TUS CREDENCIALES REALES AL SUBIR)
+    // ============================================================================
+    const firebaseConfig =
+      typeof __firebase_config !== "undefined"
+        ? JSON.parse(__firebase_config)
+        : {
+            // Pega aquí tu configuración de Firebase Console para sincronizar en la nube:
+            apiKey: "TU_API_KEY",
+            authDomain: "tu-proyecto.firebaseapp.com",
+            projectId: "tu-proyecto",
+            storageBucket: "tu-proyecto.appspot.com",
+            messagingSenderId: "000000000000",
+            appId: "1:000000000000:web:000000000000"
+          };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "la-conejera-finanzas";
+
+    // ============================================================================
+    // CONSTANTES Y DATOS BASE ESTÁNDAR
+    // ============================================================================
+    const CATEGORIES = {
+      CASA: { label: "Casa", color: "bg-amber-100 text-amber-800 border-amber-200", bar: "bg-amber-500", icon: "home" },
+      MASCOTAS: { label: "Mascotas", color: "bg-emerald-100 text-emerald-800 border-emerald-200", bar: "bg-emerald-500", icon: "paw" },
+      OBLIGACIONES: { label: "Obligaciones", color: "bg-rose-100 text-rose-800 border-rose-200", bar: "bg-rose-500", icon: "card" },
+      TRANSPORTE: { label: "Transporte", color: "bg-sky-100 text-sky-800 border-sky-200", bar: "bg-sky-500", icon: "car" },
+      FAMILIA: { label: "Familia", color: "bg-purple-100 text-purple-800 border-purple-200", bar: "bg-purple-500", icon: "heart" },
+      PERSONAL: { label: "Personal", color: "bg-pink-100 text-pink-800 border-pink-200", bar: "bg-pink-500", icon: "user" },
+      AHORRO: { label: "Ahorro", color: "bg-teal-100 text-teal-800 border-teal-200", bar: "bg-teal-500", icon: "piggy" }
+    };
+
+    const MONTHS_LIST = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const INCOME_CATEGORIES = {
+      SALARIO: { label: "Salario", color: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+      PRIMA: { label: "Prima", color: "bg-amber-100 text-amber-800 border-amber-200" },
+      REGALO: { label: "Regalo", color: "bg-pink-100 text-pink-800 border-pink-200" },
+      RITUALIA: { label: "Ritualia", color: "bg-purple-100 text-purple-800 border-purple-200" },
+      OTROS: { label: "Otros", color: "bg-sky-100 text-sky-800 border-sky-200" }
+    };
+
+    const INITIAL_EXPENSES = [
+      // ALEJA - QUINCENA 15
+      { owner: "aleja", name: "Ahorro Grupal (Fondo Familiar)", category: "AHORRO", day: 15, amount: 251000, paid: false },
+      { owner: "aleja", name: "Arriendo AXM", category: "FAMILIA", day: 15, amount: 150000, paid: false },
+      { owner: "aleja", name: "Banco", category: "OBLIGACIONES", day: 15, amount: 550000, paid: false },
+      { owner: "aleja", name: "Comida", category: "CASA", day: 15, amount: 100000, paid: false },
+      { owner: "aleja", name: "Comida Fito", category: "MASCOTAS", day: 15, amount: 100000, paid: false },
+      { owner: "aleja", name: "Datos Celular", category: "OBLIGACIONES", day: 15, amount: 48000, paid: false },
+      { owner: "aleja", name: "Datos Mamá", category: "FAMILIA", day: 15, amount: 40000, paid: false },
+      { owner: "aleja", name: "Fito Seguro", category: "MASCOTAS", day: 15, amount: 25000, paid: false },
+      { owner: "aleja", name: "Gasolina", category: "TRANSPORTE", day: 15, amount: 50000, paid: false },
+      { owner: "aleja", name: "Gatas", category: "MASCOTAS", day: 15, amount: 100000, paid: false },
+      { owner: "aleja", name: "Gym", category: "PERSONAL", day: 15, amount: 50000, paid: false },
+      { owner: "aleja", name: "Internet AXM", category: "FAMILIA", day: 15, amount: 118000, paid: false },
+      { owner: "aleja", name: "Cicatriz", category: "PERSONAL", day: 15, amount: 95000, paid: false },
+      { owner: "aleja", name: "Mamá + Uñas", category: "FAMILIA", day: 15, amount: 160000, paid: false },
+      { owner: "aleja", name: "Tequila", category: "MASCOTAS", day: 15, amount: 60000, paid: false },
+      // ALEJA - QUINCENA 30
+      { owner: "aleja", name: "Albita", category: "CASA", day: 30, amount: 90000, paid: false },
+      { owner: "aleja", name: "Arriendo AXM", category: "FAMILIA", day: 30, amount: 150000, paid: false },
+      { owner: "aleja", name: "Banco Davivienda", category: "OBLIGACIONES", day: 30, amount: 144000, paid: false },
+      { owner: "aleja", name: "Carro", category: "CASA", day: 30, amount: 550000, paid: false },
+
+      // MIGUE - QUINCENA 15
+      { owner: "migue", name: "Arriendo", category: "CASA", day: 15, amount: 850000, paid: false },
+      { owner: "migue", name: "Comida", category: "CASA", day: 15, amount: 350000, paid: false },
+      { owner: "migue", name: "Mamá", category: "FAMILIA", day: 15, amount: 100000, paid: false },
+      { owner: "migue", name: "Fito (Comida)", category: "MASCOTAS", day: 15, amount: 200000, paid: false },
+      { owner: "migue", name: "Gasolina", category: "TRANSPORTE", day: 15, amount: 75000, paid: false },
+      { owner: "migue", name: "Peluquería", category: "PERSONAL", day: 15, amount: 22000, paid: false },
+      { owner: "migue", name: "Netflix", category: "OBLIGACIONES", day: 15, amount: 48000, paid: false },
+      { owner: "migue", name: "Spotify", category: "OBLIGACIONES", day: 15, amount: 27000, paid: false },
+      { owner: "migue", name: "Fito (Seguro)", category: "MASCOTAS", day: 15, amount: 25000, paid: false },
+      { owner: "migue", name: "Albita", category: "CASA", day: 15, amount: 90000, paid: false },
+      { owner: "migue", name: "EPM", category: "CASA", day: 15, amount: 120000, paid: false },
+      { owner: "migue", name: "Parqueadero Nequi", category: "TRANSPORTE", day: 15, amount: 84000, paid: false },
+      // MIGUE - QUINCENA 30
+      { owner: "migue", name: "Arriendo", category: "CASA", day: 30, amount: 850000, paid: false },
+      { owner: "migue", name: "Fito (Guau)", category: "MASCOTAS", day: 30, amount: 120000, paid: false },
+      { owner: "migue", name: "Comida", category: "CASA", day: 30, amount: 350000, paid: false },
+      { owner: "migue", name: "Datos Celular", category: "OBLIGACIONES", day: 30, amount: 42900, paid: false },
+      { owner: "migue", name: "Gasolina", category: "TRANSPORTE", day: 30, amount: 75000, paid: false },
+      { owner: "migue", name: "Celular", category: "OBLIGACIONES", day: 30, amount: 83000, paid: false },
+      { owner: "migue", name: "EPM", category: "CASA", day: 30, amount: 120000, paid: false },
+      { owner: "migue", name: "Internet", category: "CASA", day: 30, amount: 60000, paid: false },
+      { owner: "migue", name: "Fondo Familiar", category: "AHORRO", day: 30, amount: 321000, paid: false }
+    ];
+
+    const INITIAL_GOALS = [
+      {
+        name: "Viaje Brasil",
+        targetMonth: "Octubre",
+        total: 3500000,
+        alejaTotal: 1500000,
+        migueTotal: 1500000,
+        monthsCount: 10,
+        alejaMonthly: 150000,
+        migueMonthly: 150000,
+        savedAmount: 1800000,
+        notes: "Dividido en 10 meses + aporte extra con prima de junio"
+      },
+      {
+        name: "Hospedaje Fito",
+        targetMonth: "Octubre",
+        total: 825000,
+        alejaTotal: 412500,
+        migueTotal: 412500,
+        monthsCount: 5,
+        alejaMonthly: 82500,
+        migueMonthly: 82500,
+        savedAmount: 495000,
+        notes: "División 50% / 50%"
+      },
+      {
+        name: "Viaje Hermanos",
+        targetMonth: "Mayo",
+        total: 1500000,
+        alejaTotal: 700000,
+        migueTotal: 800000,
+        monthsCount: 5,
+        alejaMonthly: 140000,
+        migueMonthly: 160000,
+        savedAmount: 1500000,
+        notes: "Solo hasta mayo (5 meses)"
+      },
+      {
+        name: "SOAT - Tecno - Varios Carro",
+        targetMonth: "Noviembre",
+        total: 1000000,
+        alejaTotal: 400000,
+        migueTotal: 600000,
+        monthsCount: 11,
+        alejaMonthly: 36364,
+        migueMonthly: 54545,
+        savedAmount: 350000,
+        notes: "Dividido hasta noviembre"
+      },
+      {
+        name: "Impuesto Vehicular",
+        targetMonth: "Abril",
+        total: 400000,
+        alejaTotal: 200000,
+        migueTotal: 200000,
+        monthsCount: 4,
+        alejaMonthly: 50000,
+        migueMonthly: 50000,
+        savedAmount: 385450,
+        notes: "De enero a abril (4 meses)"
+      }
+    ];
+
+    const INITIAL_TRIP_ITEMS = [
+      { projectName: "Viaje Brasil", category: "Tiquetes", concept: "Vuelos ida y vuelta (2 personas)", estimated: 2800000, paidAmount: 2800000, status: "Pagado" },
+      { projectName: "Viaje Brasil", category: "Hospedaje", concept: "Airbnb / Hotel 6 noches", estimated: 1400000, paidAmount: 1400000, status: "Pagado" },
+      { projectName: "Viaje Brasil", category: "Comida", concept: "Presupuesto restaurantes y cafés", estimated: 900000, paidAmount: 0, status: "Pendiente" },
+      { projectName: "Viaje Brasil", category: "Actividades", concept: "Tours y entradas (Pan de Azúcar)", estimated: 450000, paidAmount: 0, status: "Pendiente" }
+    ];
+
+    function formatCOP(value) {
+      const num = Number(value) || 0;
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+      }).format(num);
+    }
+
+    // ============================================================================
+    // COMPONENTE PRINCIPAL
+    // ============================================================================
+    function App() {
+      const [fb, setFb] = useState(null);
+      const [user, setUser] = useState(null);
+      const [activeProfileKey, setActiveProfileKey] = useState("");
+      const [activeTab, setActiveTab] = useState("finances");
+
+      const [expenses, setExpenses] = useState([]);
+      const [expensePayments, setExpensePayments] = useState([]);
+      const [extraIncomes, setExtraIncomes] = useState([]);
+      const [goals, setGoals] = useState([]);
+      const [contributions, setContributions] = useState([]);
+      const [debits, setDebits] = useState([]);
+      const [loans, setLoans] = useState([]);
+      const [tasks, setTasks] = useState([]);
+      const [tripItems, setTripItems] = useState([]);
+
+      const [toastMsg, setToastMsg] = useState("");
+      const [showWhatsApp, setShowWhatsApp] = useState(false);
+
+      const basePublicPath = useMemo(() => ["artifacts", appId, "public", "data"], []);
+
+      const showToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg((prev) => (prev === msg ? "" : prev)), 3000);
+      };
+
+      // Inicializar Firebase cuando el módulo esté cargado
+      useEffect(() => {
+        const setupFirebase = () => {
+          if (!window.FirebaseSDK) return;
+          const sdk = window.FirebaseSDK;
+          const app = sdk.initializeApp(firebaseConfig);
+          const auth = sdk.getAuth(app);
+          const db = sdk.getFirestore(app);
+          setFb({ sdk, auth, db });
+
+          const initAuth = async () => {
+            try {
+              if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                await sdk.signInWithCustomToken(auth, __initial_auth_token);
+              } else {
+                await sdk.signInAnonymously(auth);
+              }
+            } catch (err) {
+              console.error("Error auth:", err);
+            }
+          };
+          initAuth();
+          sdk.onAuthStateChanged(auth, (u) => setUser(u));
+        };
+
+        if (window.FirebaseSDK) {
+          setupFirebase();
+        } else {
+          window.addEventListener("firebase-sdk-ready", setupFirebase, { once: true });
+        }
+      }, []);
+
+      // Sincronización en tiempo real con Firestore
+      useEffect(() => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+
+        const seedInitialData = async () => {
+          try {
+            const expSnap = await sdk.getDocs(sdk.collection(db, ...basePublicPath, "expenses"));
+            if (expSnap.empty) {
+              for (const item of INITIAL_EXPENSES) {
+                await sdk.addDoc(sdk.collection(db, ...basePublicPath, "expenses"), item);
+              }
+              for (const goal of INITIAL_GOALS) {
+                await sdk.addDoc(sdk.collection(db, ...basePublicPath, "fundGoals"), goal);
+              }
+              for (const trip of INITIAL_TRIP_ITEMS) {
+                await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tripItems"), trip);
+              }
+            }
+          } catch (err) {
+            console.error("Error seeding:", err);
+          }
+        };
+        seedInitialData();
+
+        const unsubExpenses = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "expenses"),
+          (snap) => setExpenses(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubExpensePayments = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "expensePayments"),
+          (snap) => setExpensePayments(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubIncomes = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "extraIncomes"),
+          (snap) => setExtraIncomes(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubGoals = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "fundGoals"),
+          (snap) => setGoals(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubContribs = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "fundContributions"),
+          (snap) => setContributions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubDebits = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "fundDebits"),
+          (snap) => setDebits(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubLoans = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "loans"),
+          (snap) => setLoans(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubTasks = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "tasks"),
+          (snap) => setTasks(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+        const unsubTrip = sdk.onSnapshot(
+          sdk.collection(db, ...basePublicPath, "tripItems"),
+          (snap) => setTripItems(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (err) => console.error(err)
+        );
+
+        return () => {
+          unsubExpenses();
+          unsubExpensePayments();
+          unsubIncomes();
+          unsubGoals();
+          unsubContribs();
+          unsubDebits();
+          unsubLoans();
+          unsubTasks();
+          unsubTrip();
+        };
+      }, [user, fb, basePublicPath]);
+
+      const handleSelectProfile = (key) => {
+        setActiveProfileKey(key);
+        setActiveTab("finances");
+      };
+
+      const handleRestoreBase = async () => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          const expSnap = await sdk.getDocs(sdk.collection(db, ...basePublicPath, "expenses"));
+          for (const d of expSnap.docs) {
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "expenses", d.id));
+          }
+          for (const item of INITIAL_EXPENSES) {
+            await sdk.addDoc(sdk.collection(db, ...basePublicPath, "expenses"), item);
+          }
+          showToast("🔄 Responsabilidades base restauradas");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      // Pantalla principal de selección de perfil
+      if (!activeProfileKey) {
+        return (
+          <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center p-5">
+            <div className="max-w-md w-full bg-white rounded-3xl border border-stone-200 p-7 sm:p-9 shadow-xl text-center space-y-6">
+              <div className="space-y-2">
+                <div className="text-4xl sm:text-5xl tracking-tight select-none">🐰❤️🐰</div>
+                <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
+                  La Conejera Finanzas
+                </h1>
+                <p className="text-sm text-stone-500 font-medium">
+                  Aquí está todo en un solo lugar
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectProfile("aleja")}
+                  className="group p-5 rounded-3xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
+                >
+                  <span className="text-4xl bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center">
+                    👩🏻
+                  </span>
+                  <div className="font-extrabold text-lg">Aleja</div>
+                  <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">
+                    Ingresar a tu perfil
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectProfile("migue")}
+                  className="group p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
+                >
+                  <span className="text-4xl bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center">
+                    🧔🏻‍♂️
+                  </span>
+                  <div className="font-extrabold text-lg">Migue</div>
+                  <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">
+                    Ingresar a tu perfil
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const isAleja = activeProfileKey === "aleja";
+      const actorLabel = isAleja ? "Aleja" : "Migue";
+      const otherProfileKey = isAleja ? "migue" : "aleja";
+      const otherProfileLabel = isAleja ? "Migue" : "Aleja";
+
+      const navTabs = [
+        { id: "finances", label: isAleja ? "Finanzas Aleja" : "Finanzas Migue", icon: "wallet" },
+        { id: "fund", label: "Fondo Familiar", icon: "piggy" },
+        { id: "loans", label: "Préstamos", icon: "handCoins" },
+        { id: "tasks", label: "Tareas Pendientes", icon: "listTodo" },
+        { id: "project", label: "Próximo Proyecto", icon: "plane" }
+      ];
+
+      const myExpenses = expenses.filter((e) => e.owner === activeProfileKey);
+      const myIncomes = extraIncomes.filter((i) => i.owner === activeProfileKey);
+
+      return (
+        <div className="min-h-screen bg-stone-50 text-stone-900 pb-14">
+          {toastMsg && (
+            <div className="fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl">
+              {toastMsg}
+            </div>
+          )}
+
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => handleSelectProfile("")}
+                className="flex items-center gap-2.5 text-left"
+              >
+                <span className="text-xl">🐰❤️🐰</span>
+                <div>
+                  <div className="font-black text-sm sm:text-base text-stone-900 leading-tight">
+                    La Conejera Finanzas
+                  </div>
+                  <div className="text-[11px] text-stone-400">
+                    Aquí está todo en un solo lugar
+                  </div>
+                </div>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowWhatsApp(true)}
+                  className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                >
+                  <Icon name="whatsapp" className="w-4 h-4" />
+                  <span className="hidden sm:inline">WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectProfile(otherProfileKey)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors ${
+                    otherProfileKey === "aleja"
+                      ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200"
+                      : "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200"
+                  }`}
+                >
+                  <Icon name="swap" className="w-3.5 h-3.5" />
+                  Ver {otherProfileLabel}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectProfile("")}
+                  className={`px-3 py-2 rounded-xl text-xs font-extrabold text-white flex items-center gap-1.5 ${
+                    isAleja ? "bg-rose-500" : "bg-indigo-600"
+                  }`}
+                >
+                  <span>{isAleja ? "👩🏻" : "🧔🏻‍♂️"}</span>
+                  <span>{actorLabel}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 overflow-x-auto">
+              <nav className="flex items-center gap-1.5 py-2">
+                {navTabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
+                        isActive
+                          ? isAleja
+                            ? "bg-rose-500 text-white shadow-xs"
+                            : "bg-indigo-600 text-white shadow-xs"
+                          : "text-stone-600 hover:bg-stone-100"
+                      }`}
+                    >
+                      <Icon name={tab.icon} className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </header>
+
+          <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+            {activeTab === "finances" && (
+              <PersonFinancesTab
+                owner={activeProfileKey}
+                expenses={myExpenses}
+                allExpenses={expenses}
+                expensePayments={expensePayments}
+                extraIncomes={myIncomes}
+                fb={fb}
+                user={user}
+                basePublicPath={basePublicPath}
+                actorLabel={actorLabel}
+                showToast={showToast}
+                onRestoreBase={handleRestoreBase}
+              />
+            )}
+
+            {activeTab === "fund" && (
+              <FamilyFundTab
+                goals={goals}
+                contributions={contributions}
+                debits={debits}
+                fb={fb}
+                user={user}
+                basePublicPath={basePublicPath}
+                actorLabel={actorLabel}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "loans" && (
+              <LoansTab
+                loans={loans}
+                fb={fb}
+                user={user}
+                basePublicPath={basePublicPath}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "tasks" && (
+              <TasksTab
+                tasks={tasks}
+                fb={fb}
+                user={user}
+                basePublicPath={basePublicPath}
+                actorLabel={actorLabel}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === "project" && (
+              <NextProjectTab
+                items={tripItems}
+                fb={fb}
+                user={user}
+                basePublicPath={basePublicPath}
+                showToast={showToast}
+              />
+            )}
+          </main>
+
+          {showWhatsApp && (
+            <WhatsAppModal
+              expenses={expenses}
+              expensePayments={expensePayments}
+              loans={loans}
+              tasks={tasks}
+              onClose={() => setShowWhatsApp(false)}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PESTAÑA 1: FINANZAS ALEJA / FINANZAS MIGUE
+    // ============================================================================
+    function PersonFinancesTab({
+      owner,
+      expenses,
+      allExpenses,
+      expensePayments,
+      extraIncomes,
+      fb,
+      user,
+      basePublicPath,
+      actorLabel,
+      showToast,
+      onRestoreBase
+    }) {
+      const isAleja = owner === "aleja";
+      const displayName = isAleja ? "Aleja" : "Migue";
+
+      const [incomeOpen, setIncomeOpen] = useState(true);
+      const [addExpenseOpen, setAddExpenseOpen] = useState(false);
+
+      const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+      const [selectedMonth, setSelectedMonth] = useState(
+        () => MONTHS_LIST[new Date().getMonth()] || "Diciembre"
+      );
+
+      const [incCategory, setIncCategory] = useState("SALARIO");
+      const [incNote, setIncNote] = useState("");
+      const [incYear, setIncYear] = useState(() => new Date().getFullYear());
+      const [incMonth, setIncMonth] = useState(
+        () => MONTHS_LIST[new Date().getMonth()] || "Diciembre"
+      );
+      const [incDay, setIncDay] = useState(15);
+      const [incAmount, setIncAmount] = useState("");
+
+      const [newName, setNewName] = useState("");
+      const [newCategory, setNewCategory] = useState("CASA");
+      const [newDay, setNewDay] = useState(15);
+      const [newAmount, setNewAmount] = useState("");
+
+      const periodKey = `${selectedYear}_${selectedMonth}`;
+
+      const periodPaymentMap = useMemo(() => {
+        const map = {};
+        (expensePayments || []).forEach((p) => {
+          if (p.periodKey === periodKey) map[p.expenseId] = p;
+        });
+        return map;
+      }, [expensePayments, periodKey]);
+
+      const expensesForPeriod = useMemo(() => {
+        return expenses.map((exp) => {
+          const record = periodPaymentMap[exp.id];
+          const isPaidInPeriod = record
+            ? Boolean(record.paid)
+            : selectedYear === 2026 && selectedMonth === "Diciembre"
+              ? Boolean(exp.paid)
+              : false;
+          return {
+            ...exp,
+            paid: isPaidInPeriod,
+            paidDate: record?.paidDate || null,
+            paidBy: record?.paidBy || null
+          };
+        });
+      }, [expenses, periodPaymentMap, selectedYear, selectedMonth]);
+
+      const casaSplit = useMemo(() => {
+        const list = allExpenses || [];
+        const alejaCasa = list
+          .filter((e) => e.owner === "aleja" && e.category === "CASA")
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const migueCasa = list
+          .filter((e) => e.owner === "migue" && e.category === "CASA")
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const totalCasa = alejaCasa + migueCasa;
+        const alejaPct = totalCasa > 0 ? Math.round((alejaCasa / totalCasa) * 100) : 50;
+        const miguePct = totalCasa > 0 ? 100 - alejaPct : 50;
+        return { alejaCasa, migueCasa, totalCasa, alejaPct, miguePct };
+      }, [allExpenses]);
+
+      const ingresosDelMes = useMemo(
+        () =>
+          extraIncomes.filter(
+            (e) =>
+              (e.month || "Diciembre") === selectedMonth &&
+              Number(e.year || 2026) === Number(selectedYear)
+          ),
+        [extraIncomes, selectedMonth, selectedYear]
+      );
+
+      const ingresoTotalQ15 = ingresosDelMes
+        .filter((e) => Number(e.day) === 15)
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const ingresoTotalQ30 = ingresosDelMes
+        .filter((e) => Number(e.day) === 30)
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      const expensesQ15 = expensesForPeriod.filter((e) => Number(e.day) === 15);
+      const expensesQ30 = expensesForPeriod.filter((e) => Number(e.day) === 30);
+
+      const totalQ15 = expensesQ15.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const paidQ15 = expensesQ15.filter((e) => e.paid).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const pendingQ15 = totalQ15 - paidQ15;
+
+      const totalQ30 = expensesQ30.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const paidQ30 = expensesQ30.filter((e) => e.paid).reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const pendingQ30 = totalQ30 - paidQ30;
+
+      const categoryAnalysis = useMemo(() => {
+        const totalIngresosMes = ingresoTotalQ15 + ingresoTotalQ30;
+        const totalGastosMes = totalQ15 + totalQ30;
+        const ahorroMes = expenses
+          .filter((e) => e.category === "AHORRO")
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const gastosSinAhorro = totalGastosMes - ahorroMes;
+        const libreSinAhorrar = totalIngresosMes - gastosSinAhorro;
+        const libreDespuesDeAhorrar = totalIngresosMes - totalGastosMes;
+
+        const byCategory = Object.entries(CATEGORIES).map(([key, meta]) => {
+          const sum = expenses
+            .filter((e) => e.category === key)
+            .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+          const pctIncome = totalIngresosMes > 0 ? ((sum / totalIngresosMes) * 100).toFixed(1) : "0.0";
+          return { key, ...meta, sum, pctIncome };
+        });
+
+        byCategory.sort((a, b) => b.sum - a.sum);
+        return { totalIngresosMes, ahorroMes, libreSinAhorrar, libreDespuesDeAhorrar, byCategory };
+      }, [expenses, ingresoTotalQ15, ingresoTotalQ30, totalQ15, totalQ30]);
+
+      const handleTogglePaid = async (item) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          const nextPaid = !item.paid;
+          const paymentDocId = `${periodKey}_${item.id}`;
+          await sdk.setDoc(
+            sdk.doc(db, ...basePublicPath, "expensePayments", paymentDocId),
+            {
+              expenseId: item.id,
+              owner,
+              year: Number(selectedYear),
+              month: selectedMonth,
+              periodKey,
+              paid: nextPaid,
+              paidDate: nextPaid ? new Date().toLocaleDateString("es-CO") : null,
+              paidBy: nextPaid ? actorLabel : null
+            },
+            { merge: true }
+          );
+          showToast(
+            nextPaid
+              ? `✅ Pagado en ${selectedMonth} ${selectedYear}: ${item.name}`
+              : `↩️ Pendiente en ${selectedMonth} ${selectedYear}: ${item.name}`
+          );
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleAddIncome = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !incAmount) return;
+        const { sdk, db } = fb;
+        const catLabel = INCOME_CATEGORIES[incCategory]?.label || "Salario";
+        const label = incNote.trim() ? `${catLabel} - ${incNote.trim()}` : catLabel;
+
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "extraIncomes"), {
+            owner,
+            category: incCategory,
+            name: label,
+            year: Number(incYear),
+            month: incMonth,
+            day: Number(incDay),
+            amount: Number(incAmount)
+          });
+          setIncNote("");
+          setIncAmount("");
+          setSelectedYear(Number(incYear));
+          setSelectedMonth(incMonth);
+          showToast(`💵 ${catLabel} guardado en ${incMonth} ${incYear} (Q${incDay})`);
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleDeleteIncome = async (item) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "extraIncomes", item.id));
+          showToast("🗑️ Ingreso eliminado");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleAddExpense = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !newName.trim() || !newAmount) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "expenses"), {
+            owner,
+            name: newName.trim(),
+            category: newCategory,
+            day: Number(newDay),
+            amount: Number(newAmount),
+            paid: false
+          });
+          setNewName("");
+          setNewAmount("");
+          showToast("➕ Gasto agregado");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleDeleteExpense = async (item) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "expenses", item.id));
+          showToast("🗑️ Gasto eliminado");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleResetQuincena = async (day) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        const targetItems = expensesForPeriod.filter((e) => Number(e.day) === Number(day) && e.paid);
+        try {
+          for (const item of targetItems) {
+            const paymentDocId = `${periodKey}_${item.id}`;
+            await sdk.setDoc(
+              sdk.doc(db, ...basePublicPath, "expensePayments", paymentDocId),
+              {
+                expenseId: item.id,
+                owner,
+                year: Number(selectedYear),
+                month: selectedMonth,
+                periodKey,
+                paid: false,
+                paidDate: null,
+                paidBy: null
+              },
+              { merge: true }
+            );
+          }
+          showToast(`🔄 Quincena del ${day} (${selectedMonth} ${selectedYear}) reiniciada`);
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      return (
+        <div className="space-y-6">
+          {/* Encabezado + Selector Histórico Mes/Año */}
+          <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`w-12 h-12 rounded-2xl text-white font-black text-xl flex items-center justify-center shadow-sm ${
+                  isAleja ? "bg-rose-500" : "bg-indigo-600"
+                }`}
+              >
+                {isAleja ? "A" : "M"}
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900">
+                  Finanzas {displayName}
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Historial de <strong>{selectedMonth} {selectedYear}</strong> · Ingresos:{" "}
+                  <strong className="text-stone-800">{formatCOP(ingresoTotalQ15 + ingresoTotalQ30)}</strong>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-stone-500">Historial:</span>
+              <select
+                value={selectedMonth}
+                onChange={(e) => {
+                  setSelectedMonth(e.target.value);
+                  setIncMonth(e.target.value);
+                }}
+                className="px-3.5 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-bold bg-stone-50 text-stone-800"
+              >
+                {MONTHS_LIST.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+              <select
+                value={selectedYear}
+                onChange={(e) => {
+                  const yr = Number(e.target.value);
+                  setSelectedYear(yr);
+                  setIncYear(yr);
+                }}
+                className="px-3 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-bold bg-stone-50 text-stone-800"
+              >
+                {[2025, 2026, 2027, 2028].map((yr) => (
+                  <option key={yr} value={yr}>{yr}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Tarjetas Quincena 15 y 30 */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <QuincenaWalletCard
+              title="Quincena del 15"
+              day={15}
+              isAleja={isAleja}
+              ingresoTotal={ingresoTotalQ15}
+              paidExpenses={paidQ15}
+              pendingExpenses={pendingQ15}
+              disponibleActual={ingresoTotalQ15 - paidQ15}
+              libreProyectado={ingresoTotalQ15 - totalQ15}
+              onReset={() => handleResetQuincena(15)}
+            />
+            <QuincenaWalletCard
+              title="Quincena del 30"
+              day={30}
+              isAleja={isAleja}
+              ingresoTotal={ingresoTotalQ30}
+              paidExpenses={paidQ30}
+              pendingExpenses={pendingQ30}
+              disponibleActual={ingresoTotalQ30 - paidQ30}
+              libreProyectado={ingresoTotalQ30 - totalQ30}
+              onReset={() => handleResetQuincena(30)}
+            />
+          </div>
+
+          {/* Registrar Ingreso en Quincena (Desplegable) */}
+          <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+            <button
+              type="button"
+              onClick={() => setIncomeOpen(!incomeOpen)}
+              className="w-full px-5 sm:px-6 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
+            >
+              <div className="flex items-center gap-3 text-left">
+                <span className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <Icon name="sparkles" className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="font-extrabold text-stone-900 text-sm sm:text-base">
+                    Registrar Ingreso en Quincena
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    {ingresosDelMes.length} {ingresosDelMes.length === 1 ? "ingreso" : "ingresos"} en {selectedMonth} · Total: {formatCOP(ingresoTotalQ15 + ingresoTotalQ30)}
+                  </p>
+                </div>
+              </div>
+              <Icon name={incomeOpen ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500 shrink-0" />
+            </button>
+
+            {incomeOpen && (
+              <div className="p-5 sm:p-6 space-y-4 border-t border-stone-100">
+                <form onSubmit={handleAddIncome} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                  <select
+                    value={incCategory}
+                    onChange={(e) => setIncCategory(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold bg-white"
+                  >
+                    {Object.entries(INCOME_CATEGORIES).map(([key, val]) => (
+                      <option key={key} value={key}>{val.label}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={incMonth}
+                    onChange={(e) => setIncMonth(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold bg-white"
+                  >
+                    {MONTHS_LIST.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={incYear}
+                    onChange={(e) => setIncYear(Number(e.target.value))}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold bg-white"
+                  >
+                    {[2025, 2026, 2027, 2028].map((yr) => (
+                      <option key={yr} value={yr}>{yr}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={incDay}
+                    onChange={(e) => setIncDay(Number(e.target.value))}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold bg-white"
+                  >
+                    <option value={15}>Quincena 15</option>
+                    <option value={30}>Quincena 30</option>
+                  </select>
+
+                  <input
+                    type="text"
+                    placeholder="Nota opcional"
+                    value={incNote}
+                    onChange={(e) => setIncNote(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                  />
+
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      placeholder="Monto ($)"
+                      value={incAmount}
+                      onChange={(e) => setIncAmount(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shrink-0"
+                    >
+                      Sumar
+                    </button>
+                  </div>
+                </form>
+
+                {ingresosDelMes.length === 0 ? (
+                  <div className="text-xs text-stone-400 bg-stone-50 border border-dashed border-stone-200 rounded-2xl p-3.5 text-center">
+                    Aún no has cargado ingresos para <strong>{selectedMonth} {selectedYear}</strong>.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+                    {ingresosDelMes.map((inc) => {
+                      const catInfo = INCOME_CATEGORIES[inc.category] || INCOME_CATEGORIES.SALARIO;
+                      return (
+                        <div
+                          key={inc.id}
+                          className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${catInfo.color}`}>
+                                {catInfo.label}
+                              </span>
+                              <span className="font-bold text-stone-500">Q{inc.day}</span>
+                            </div>
+                            <div className="font-semibold text-stone-800 truncate mt-1">{inc.name}</div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-extrabold text-sm text-emerald-700">
+                              +{formatCOP(inc.amount)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteIncome(inc)}
+                              className="text-stone-400 hover:text-rose-600 p-1"
+                            >
+                              <Icon name="trash" className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Gastos del 15 y Gastos del 30 */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <QuincenaDropdownSection
+              title="Gastos del 15"
+              day={15}
+              items={expensesQ15}
+              isAleja={isAleja}
+              onToggle={handleTogglePaid}
+              onDelete={handleDeleteExpense}
+            />
+            <QuincenaDropdownSection
+              title="Gastos del 30"
+              day={30}
+              items={expensesQ30}
+              isAleja={isAleja}
+              onToggle={handleTogglePaid}
+              onDelete={handleDeleteExpense}
+            />
+          </div>
+
+          {/* Agregar Nuevo Gasto (Desplegable) */}
+          <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+            <button
+              type="button"
+              onClick={() => setAddExpenseOpen(!addExpenseOpen)}
+              className="w-full px-5 sm:px-6 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
+            >
+              <div className="flex items-center gap-3 text-left">
+                <span className="w-8 h-8 rounded-xl bg-stone-900 text-white flex items-center justify-center shrink-0">
+                  <Icon name="plus" className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="font-bold text-stone-900 text-sm sm:text-base">
+                    Agregar Gasto a {displayName}
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Añade un gasto fijo o recurrente a la quincena del 15 o del 30
+                  </p>
+                </div>
+              </div>
+              <Icon name={addExpenseOpen ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500 shrink-0" />
+            </button>
+
+            {addExpenseOpen && (
+              <form onSubmit={handleAddExpense} className="p-5 sm:p-6 border-t border-stone-100">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Concepto (ej. EPM, Arriendo)"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="px-3.5 py-2 rounded-xl border border-stone-300 text-sm lg:col-span-2"
+                    required
+                  />
+                  <select
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    className="px-3.5 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+                  >
+                    {Object.entries(CATEGORIES).map(([key, val]) => (
+                      <option key={key} value={key}>{val.label}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={newDay}
+                    onChange={(e) => setNewDay(Number(e.target.value))}
+                    className="px-3.5 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+                  >
+                    <option value={15}>Quincena del 15</option>
+                    <option value={30}>Quincena del 30</option>
+                  </select>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      placeholder="Monto ($ COP)"
+                      value={newAmount}
+                      onChange={(e) => setNewAmount(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shrink-0"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Aporte Compartido a la Casa (Aleja vs Migue) */}
+          <section className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center shrink-0">
+                  <Icon name="home" className="w-5 h-5" />
+                </span>
+                <div>
+                  <h3 className="text-base sm:text-lg font-extrabold text-stone-900">
+                    Aporte en Gastos de la Casa (Aleja vs. Migue)
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Porcentaje y monto mensual que aporta cada uno en la categoría Casa del hogar
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[11px] font-semibold text-stone-500">Total Mensual Casa</div>
+                <div className="text-lg font-extrabold text-stone-900">
+                  {formatCOP(casaSplit.totalCasa)}
+                </div>
+              </div>
+            </div>
+
+            <div className="w-full h-3.5 bg-stone-100 rounded-full overflow-hidden flex">
+              <div className="bg-rose-500 h-full transition-all" style={{ width: `${casaSplit.alejaPct}%` }} />
+              <div className="bg-indigo-600 h-full transition-all" style={{ width: `${casaSplit.miguePct}%` }} />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-rose-700">Aporte Aleja (Casa)</div>
+                  <div className="text-lg font-extrabold text-rose-950 mt-0.5">
+                    {formatCOP(casaSplit.alejaCasa)}
+                  </div>
+                </div>
+                <span className="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-sm font-black">
+                  {casaSplit.alejaPct}%
+                </span>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-bold text-indigo-700">Aporte Migue (Casa)</div>
+                  <div className="text-lg font-extrabold text-indigo-950 mt-0.5">
+                    {formatCOP(casaSplit.migueCasa)}
+                  </div>
+                </div>
+                <span className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-black">
+                  {casaSplit.miguePct}%
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Análisis de Gastos y Dinero Libre */}
+          <section className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base sm:text-lg font-extrabold text-stone-900 flex items-center gap-2">
+                  <Icon name="trendingUp" className="w-5 h-5 text-emerald-600" />
+                  Análisis de Gastos y Dinero Libre
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Distribución mensual por categoría e impacto del ahorro en tu flujo libre
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onRestoreBase}
+                className="text-xs text-stone-400 hover:text-stone-700 underline"
+              >
+                Restaurar responsabilidades base del Excel
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
+                <div className="text-xs text-stone-500 font-medium">Ingreso Total {selectedMonth}</div>
+                <div className="text-lg font-extrabold text-stone-900 mt-1">
+                  {formatCOP(categoryAnalysis.totalIngresosMes)}
+                </div>
+                <div className="text-[11px] text-stone-400 mt-0.5">Suma Q15 + Q30</div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200">
+                <div className="text-xs text-teal-800 font-medium">Total Ahorro Mensual</div>
+                <div className="text-lg font-extrabold text-teal-950 mt-1">
+                  {formatCOP(categoryAnalysis.ahorroMes)}
+                </div>
+                <div className="text-[11px] text-teal-700 mt-0.5">
+                  {categoryAnalysis.totalIngresosMes > 0
+                    ? ((categoryAnalysis.ahorroMes / categoryAnalysis.totalIngresosMes) * 100).toFixed(1)
+                    : "0.0"}
+                  % de tus ingresos
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+                <div className="text-xs text-amber-800 font-medium">Libre antes de Ahorrar</div>
+                <div className="text-lg font-extrabold text-amber-950 mt-1">
+                  {formatCOP(categoryAnalysis.libreSinAhorrar)}
+                </div>
+                <div className="text-[11px] text-amber-700 mt-0.5">Descontando solo gastos fijos</div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div className="text-xs text-emerald-700 font-bold">Dinero Realmente Libre</div>
+                <div className="text-lg font-extrabold text-emerald-900 mt-1">
+                  {formatCOP(categoryAnalysis.libreDespuesDeAhorrar)}
+                </div>
+                <div className="text-[11px] text-emerald-600 mt-0.5">Después de gastos + ahorro</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              {categoryAnalysis.byCategory.map((cat) => (
+                <div
+                  key={cat.key}
+                  className="p-3.5 rounded-2xl border border-stone-200/90 bg-stone-50/50 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className={`p-1.5 rounded-lg border ${cat.color}`}>
+                        <Icon name={cat.icon} className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="font-bold text-sm text-stone-800">{cat.label}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-extrabold text-sm text-stone-900">
+                        {formatCOP(cat.sum)}
+                      </span>
+                      <span className="ml-2 text-xs font-semibold text-stone-500">
+                        ({cat.pctIncome}% ingreso)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${cat.bar}`}
+                      style={{ width: `${Math.min(100, Number(cat.pctIncome))}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    function QuincenaWalletCard({
+      title,
+      day,
+      isAleja,
+      ingresoTotal,
+      paidExpenses,
+      pendingExpenses,
+      disponibleActual,
+      libreProyectado,
+      onReset
+    }) {
+      return (
+        <div
+          className={`rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden ${
+            isAleja
+              ? "bg-gradient-to-br from-rose-500 via-rose-600 to-pink-700"
+              : "bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Icon name="calendar" className="w-4 h-4 opacity-80" />
+              <span className="text-xs font-bold uppercase tracking-wider opacity-90">{title}</span>
+            </div>
+            <button
+              onClick={onReset}
+              className="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors"
+            >
+              <Icon name="reset" className="w-3 h-3" />
+              Reiniciar
+            </button>
+          </div>
+
+          <div className="mt-4">
+            <div className="text-xs opacity-80">Dinero disponible hoy en cuenta (al tachar pagos)</div>
+            <div className="text-2xl sm:text-3xl font-black tracking-tight mt-0.5">
+              {formatCOP(disponibleActual)}
+            </div>
+          </div>
+
+          <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-xs">
+            <div>
+              <div className="opacity-75">Ingresado Q{day}</div>
+              <div className="font-bold mt-0.5">{formatCOP(ingresoTotal)}</div>
+            </div>
+            <div>
+              <div className="opacity-75">Ya Pagado</div>
+              <div className="font-bold mt-0.5">{formatCOP(paidExpenses)}</div>
+            </div>
+            <div>
+              <div className="opacity-75">Libre Final</div>
+              <div className="font-bold mt-0.5">{formatCOP(libreProyectado)}</div>
+            </div>
+          </div>
+
+          {pendingExpenses > 0 && (
+            <div className="mt-3 text-[11px] bg-black/20 px-3 py-1.5 rounded-xl flex items-center justify-between">
+              <span>Falta por pagar en esta quincena:</span>
+              <span className="font-bold">{formatCOP(pendingExpenses)}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function QuincenaDropdownSection({ title, day, items, isAleja, onToggle, onDelete }) {
+      const [expanded, setExpanded] = useState(true);
+      const paidCount = items.filter((i) => i.paid).length;
+
+      return (
+        <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="w-full px-5 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className={`w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center text-white ${
+                  isAleja ? "bg-rose-500" : "bg-indigo-600"
+                }`}
+              >
+                {day}
+              </span>
+              <div className="text-left">
+                <h3 className="font-bold text-sm sm:text-base text-stone-900">{title}</h3>
+                <p className="text-xs text-stone-500">
+                  {paidCount} de {items.length} pagados
+                </p>
+              </div>
+            </div>
+            <Icon name={expanded ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500" />
+          </button>
+
+          {expanded && (
+            <div className="divide-y divide-stone-100 max-h-[460px] overflow-y-auto">
+              {items.length === 0 ? (
+                <div className="p-6 text-center text-xs text-stone-400">
+                  No hay responsabilidades registradas para el día {day}.
+                </div>
+              ) : (
+                items.map((item) => {
+                  const catMeta = CATEGORIES[item.category] || CATEGORIES.CASA;
+                  return (
+                    <div
+                      key={item.id}
+                      className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 transition-colors ${
+                        item.paid ? "bg-emerald-50/40" : "hover:bg-stone-50"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onToggle(item)}
+                        className="flex items-center gap-3 text-left flex-1 min-w-0"
+                      >
+                        <Icon
+                          name={item.paid ? "check" : "circle"}
+                          className={`w-5 h-5 shrink-0 ${item.paid ? "text-emerald-600" : "text-stone-300"}`}
+                        />
+                        <div className="min-w-0">
+                          <div
+                            className={`text-sm font-semibold truncate ${
+                              item.paid ? "line-through text-stone-400" : "text-stone-900"
+                            }`}
+                          >
+                            {item.name}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span
+                              className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md border ${catMeta.color}`}
+                            >
+                              {catMeta.label}
+                            </span>
+                            {item.paid && item.paidDate && (
+                              <span className="text-[10px] text-emerald-700 font-semibold">
+                                Pagado {item.paidDate}{item.paidBy ? ` · ${item.paidBy}` : ""}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span
+                          className={`text-sm font-extrabold ${
+                            item.paid ? "text-stone-400 line-through" : "text-stone-900"
+                          }`}
+                        >
+                          {formatCOP(item.amount)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(item)}
+                          className="p-1 text-stone-300 hover:text-rose-600 transition-colors"
+                        >
+                          <Icon name="trash" className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PESTAÑA 2: FONDO FAMILIAR
+    // ============================================================================
+    function FamilyFundTab({
+      goals,
+      contributions,
+      debits,
+      fb,
+      user,
+      basePublicPath,
+      actorLabel,
+      showToast
+    }) {
+      const [goalName, setGoalName] = useState("");
+      const [targetMonth, setTargetMonth] = useState("Abril");
+      const [totalGoal, setTotalGoal] = useState("");
+      const [alejaTotalGoal, setAlejaTotalGoal] = useState("");
+      const [migueTotalGoal, setMigueTotalGoal] = useState("");
+      const [monthsCount, setMonthsCount] = useState("4");
+      const [notes, setNotes] = useState("");
+
+      const [editingGoalId, setEditingGoalId] = useState(null);
+      const [editForm, setEditForm] = useState({
+        name: "",
+        targetMonth: "Abril",
+        total: "",
+        alejaTotal: "",
+        migueTotal: "",
+        monthsCount: "4",
+        notes: ""
+      });
+
+      const [trackingYear, setTrackingYear] = useState(() => new Date().getFullYear());
+      const [trackingMonth, setTrackingMonth] = useState(
+        () => MONTHS_LIST[new Date().getMonth()] || "Diciembre"
+      );
+
+      const [debitConcept, setDebitConcept] = useState("");
+      const [debitAmount, setDebitAmount] = useState("");
+
+      const getGoalBreakdown = (g) => {
+        const months = Math.max(1, Number(g.monthsCount) || 1);
+        const alejaTot =
+          g.alejaTotal !== undefined && g.alejaTotal !== null
+            ? Number(g.alejaTotal)
+            : (Number(g.alejaMonthly) || 0) * months;
+        const migueTot =
+          g.migueTotal !== undefined && g.migueTotal !== null
+            ? Number(g.migueTotal)
+            : (Number(g.migueMonthly) || 0) * months;
+        const alejaMes = Math.round(alejaTot / months);
+        const migueMes = Math.round(migueTot / months);
+        return { months, alejaTot, migueTot, alejaMes, migueMes };
+      };
+
+      const sortedGoals = useMemo(() => {
+        return [...goals].sort((a, b) => {
+          const idxA = MONTHS_LIST.indexOf(a.targetMonth);
+          const idxB = MONTHS_LIST.indexOf(b.targetMonth);
+          return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+        });
+      }, [goals]);
+
+      const cuotaMensualAlejaTotal = useMemo(
+        () => goals.reduce((acc, g) => acc + getGoalBreakdown(g).alejaMes, 0),
+        [goals]
+      );
+      const cuotaMensualMigueTotal = useMemo(
+        () => goals.reduce((acc, g) => acc + getGoalBreakdown(g).migueMes, 0),
+        [goals]
+      );
+
+      const cuotaQuincenalAleja = Math.round(cuotaMensualAlejaTotal / 2);
+      const cuotaQuincenalMigue = Math.round(cuotaMensualMigueTotal / 2);
+
+      const baseGoalsSaved = goals.reduce((acc, g) => acc + Number(g.savedAmount || 0), 0);
+      const checkedContribsTotal = contributions
+        .filter((c) => c.paid)
+        .reduce((acc, c) => acc + Number(c.amount || 0), 0);
+
+      const totalSaved = baseGoalsSaved + checkedContribsTotal;
+      const totalDebited = debits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      const netBalance = totalSaved - totalDebited;
+
+      const handleAddGoal = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !goalName.trim() || !totalGoal) return;
+        const { sdk, db } = fb;
+        const tot = Number(totalGoal) || 0;
+        const aTot = alejaTotalGoal !== "" ? Number(alejaTotalGoal) : Math.round(tot / 2);
+        const mTot = migueTotalGoal !== "" ? Number(migueTotalGoal) : Math.max(0, tot - aTot);
+        const mCount = Math.max(1, Number(monthsCount) || 1);
+
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "fundGoals"), {
+            name: goalName.trim(),
+            targetMonth,
+            total: tot,
+            alejaTotal: aTot,
+            migueTotal: mTot,
+            monthsCount: mCount,
+            alejaMonthly: Math.round(aTot / mCount),
+            migueMonthly: Math.round(mTot / mCount),
+            savedAmount: 0,
+            notes: notes.trim()
+          });
+          setGoalName("");
+          setTotalGoal("");
+          setAlejaTotalGoal("");
+          setMigueTotalGoal("");
+          setMonthsCount("4");
+          setNotes("");
+          showToast("🎯 Meta agregada al Fondo Familiar");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const startEditGoal = (goal) => {
+        const bd = getGoalBreakdown(goal);
+        setEditingGoalId(goal.id);
+        setEditForm({
+          name: goal.name || "",
+          targetMonth: goal.targetMonth || "Abril",
+          total: String(goal.total ?? 0),
+          alejaTotal: String(bd.alejaTot),
+          migueTotal: String(bd.migueTot),
+          monthsCount: String(bd.months),
+          notes: goal.notes || ""
+        });
+      };
+
+      const handleSaveEditGoal = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !editingGoalId || !editForm.name.trim()) return;
+        const { sdk, db } = fb;
+        const tot = Number(editForm.total) || 0;
+        const aTot = Number(editForm.alejaTotal) || 0;
+        const mTot = Number(editForm.migueTotal) || 0;
+        const mCount = Math.max(1, Number(editForm.monthsCount) || 1);
+
+        try {
+          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "fundGoals", editingGoalId), {
+            name: editForm.name.trim(),
+            targetMonth: editForm.targetMonth,
+            total: tot,
+            alejaTotal: aTot,
+            migueTotal: mTot,
+            monthsCount: mCount,
+            alejaMonthly: Math.round(aTot / mCount),
+            migueMonthly: Math.round(mTot / mCount),
+            notes: editForm.notes.trim()
+          });
+          setEditingGoalId(null);
+          showToast("✏️ Meta actualizada");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleDeleteGoal = async (goal) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "fundGoals", goal.id));
+          showToast("🗑️ Meta eliminada");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleToggleQuincenaContrib = async (ownerKey, day, defaultAmount) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        const docKey = `${trackingYear}_${trackingMonth}_${ownerKey}_${day}`;
+        const existing = contributions.find((c) => c.id === docKey);
+        const nextPaid = existing ? !existing.paid : true;
+        const amountToSave = existing && existing.amount ? Number(existing.amount) : defaultAmount;
+
+        try {
+          await sdk.setDoc(
+            sdk.doc(db, ...basePublicPath, "fundContributions", docKey),
+            {
+              year: Number(trackingYear),
+              month: trackingMonth,
+              owner: ownerKey,
+              day: Number(day),
+              amount: amountToSave,
+              paid: nextPaid,
+              paidDate: nextPaid ? new Date().toLocaleDateString("es-CO") : null
+            },
+            { merge: true }
+          );
+          showToast(
+            nextPaid
+              ? `✅ Aporte Q${day} (${trackingMonth} ${trackingYear}) sumado al fondo`
+              : `↩️ Aporte Q${day} desmarcado`
+          );
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleAddDebit = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !debitConcept.trim() || !debitAmount) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "fundDebits"), {
+            concept: debitConcept.trim(),
+            amount: Number(debitAmount),
+            by: actorLabel,
+            date: new Date().toLocaleDateString("es-CO")
+          });
+          setDebitConcept("");
+          setDebitAmount("");
+          showToast("📤 Débito registrado");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const renderQuincenaCheckbox = (ownerKey, day, defaultAmount) => {
+        const docKey = `${trackingYear}_${trackingMonth}_${ownerKey}_${day}`;
+        const record = contributions.find((c) => c.id === docKey);
+        const isPaid = Boolean(record?.paid);
+        const displayAmount = record?.paid ? Number(record.amount) : defaultAmount;
+
+        return (
+          <button
+            type="button"
+            onClick={() => handleToggleQuincenaContrib(ownerKey, day, defaultAmount)}
+            className={`w-full p-3.5 rounded-2xl border flex items-center justify-between transition-all ${
+              isPaid
+                ? "bg-emerald-50 border-emerald-300 text-emerald-950 shadow-xs"
+                : "bg-stone-50 hover:bg-stone-100 border-stone-200 text-stone-800"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Icon
+                name={isPaid ? "check" : "circle"}
+                className={`w-5 h-5 shrink-0 ${isPaid ? "text-emerald-600" : "text-stone-300"}`}
+              />
+              <div className="text-left">
+                <div className={`text-xs font-extrabold ${isPaid ? "line-through text-emerald-700" : ""}`}>
+                  Quincena del {day}
+                </div>
+                <div className="text-[11px] text-stone-500">
+                  {isPaid ? "Aportado y sumado al fondo" : "Pendiente por transferir"}
+                </div>
+              </div>
+            </div>
+            <span className={`text-sm font-black ${isPaid ? "text-emerald-700" : "text-stone-900"}`}>
+              {formatCOP(displayAmount)}
+            </span>
+          </button>
+        );
+      };
+
+      return (
+        <div className="space-y-6">
+          {/* KPIs */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white rounded-2xl border border-stone-200 p-5">
+              <div className="text-xs font-semibold text-stone-500">Total Ahorrado Acumulado</div>
+              <div className="text-2xl font-extrabold text-stone-900 mt-1">{formatCOP(totalSaved)}</div>
+              <div className="text-[11px] text-stone-400 mt-0.5">
+                Incluye {formatCOP(checkedContribsTotal)} en cuotas tachadas
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-stone-200 p-5">
+              <div className="text-xs font-semibold text-rose-600">Total Débitos / Retiros</div>
+              <div className="text-2xl font-extrabold text-rose-700 mt-1">{formatCOP(totalDebited)}</div>
+            </div>
+            <div className="bg-teal-600 text-white rounded-2xl p-5 shadow-md">
+              <div className="text-xs font-semibold opacity-85">Saldo Neto Disponible Fondo</div>
+              <div className="text-2xl font-extrabold mt-1">{formatCOP(netBalance)}</div>
+            </div>
+          </div>
+
+          {/* Metas Anuales ordenadas Enero a Diciembre */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {sortedGoals.map((g) => {
+              const isEditing = editingGoalId === g.id;
+              const bd = getGoalBreakdown(g);
+
+              return (
+                <div key={g.id} className="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+                  {isEditing ? (
+                    <form onSubmit={handleSaveEditGoal} className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-teal-700 uppercase">Editando Meta</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingGoalId(null)}
+                          className="text-xs text-stone-400 hover:text-stone-700"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={editForm.name}
+                          onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                          placeholder="Nombre de la meta"
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-semibold"
+                          required
+                        />
+                        <select
+                          value={editForm.targetMonth}
+                          onChange={(e) => setEditForm({ ...editForm, targetMonth: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white font-semibold"
+                        >
+                          {MONTHS_LIST.map((m) => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          value={editForm.total}
+                          onChange={(e) => setEditForm({ ...editForm, total: e.target.value })}
+                          placeholder="Total meta ($)"
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-bold"
+                          required
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          max="24"
+                          value={editForm.monthsCount}
+                          onChange={(e) => setEditForm({ ...editForm, monthsCount: e.target.value })}
+                          placeholder="Meses a dividir"
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-bold"
+                          required
+                        />
+                        <input
+                          type="number"
+                          value={editForm.alejaTotal}
+                          onChange={(e) => setEditForm({ ...editForm, alejaTotal: e.target.value })}
+                          placeholder="Aporte Aleja ($)"
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                          required
+                        />
+                        <input
+                          type="number"
+                          value={editForm.migueTotal}
+                          onChange={(e) => setEditForm({ ...editForm, migueTotal: e.target.value })}
+                          placeholder="Aporte Migue ($)"
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                          required
+                        />
+                        <input
+                          type="text"
+                          value={editForm.notes}
+                          onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                          placeholder="Observaciones"
+                          className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm sm:col-span-2"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
+                      >
+                        Guardar Cambios
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                            Se paga en: {g.targetMonth}
+                          </span>
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">
+                            Dividido en {bd.months} {bd.months === 1 ? "mes" : "meses"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => startEditGoal(g)}
+                            className="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-stone-600"
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteGoal(g)}
+                            className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50"
+                          >
+                            <Icon name="trash" className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <h3 className="font-extrabold text-base text-stone-900">{g.name}</h3>
+
+                      <div className="flex items-center justify-between text-xs text-stone-600">
+                        <span>
+                          Total de la meta:{" "}
+                          <strong className="text-stone-900 text-sm">{formatCOP(g.total)}</strong>
+                        </span>
+                        <span className="font-semibold text-teal-700">
+                          Cuota junta: {formatCOP(bd.alejaMes + bd.migueMes)}/mes
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-xl">
+                        <div>
+                          <div className="text-rose-600 font-bold">Aporte Aleja: {formatCOP(bd.alejaTot)}</div>
+                          <div className="text-stone-600 mt-0.5">
+                            Cuota: <strong>{formatCOP(bd.alejaMes)}/mes</strong>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-indigo-600 font-bold">Aporte Migue: {formatCOP(bd.migueTot)}</div>
+                          <div className="text-stone-600 mt-0.5">
+                            Cuota: <strong>{formatCOP(bd.migueMes)}/mes</strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      {g.notes && <p className="text-xs text-stone-500 italic">{g.notes}</p>}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Seguimiento de Cuota Mensual por Quincena */}
+          <section className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base sm:text-lg font-extrabold text-stone-900">
+                  Seguimiento de Cuotas al Fondo por Quincena
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Suma automática de todas las metas · Al tachar una quincena se suma al fondo
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-stone-500">Periodo:</span>
+                <select
+                  value={trackingMonth}
+                  onChange={(e) => setTrackingMonth(e.target.value)}
+                  className="px-3.5 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-bold bg-stone-50"
+                >
+                  {MONTHS_LIST.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+                <select
+                  value={trackingYear}
+                  onChange={(e) => setTrackingYear(Number(e.target.value))}
+                  className="px-3 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-bold bg-stone-50"
+                >
+                  {[2025, 2026, 2027, 2028].map((yr) => (
+                    <option key={yr} value={yr}>{yr}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-rose-500 text-white font-black text-xs flex items-center justify-center">
+                    A
+                  </span>
+                  <div>
+                    <div className="font-extrabold text-sm text-rose-950">Cuota Aleja</div>
+                    <div className="text-[11px] text-rose-700">
+                      Total mes: <strong>{formatCOP(cuotaMensualAlejaTotal)}</strong> ({formatCOP(cuotaQuincenalAleja)}/quincena)
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {renderQuincenaCheckbox("aleja", 15, cuotaQuincenalAleja)}
+                  {renderQuincenaCheckbox("aleja", 30, cuotaQuincenalAleja)}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center">
+                    M
+                  </span>
+                  <div>
+                    <div className="font-extrabold text-sm text-indigo-950">Cuota Migue</div>
+                    <div className="text-[11px] text-indigo-700">
+                      Total mes: <strong>{formatCOP(cuotaMensualMigueTotal)}</strong> ({formatCOP(cuotaQuincenalMigue)}/quincena)
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {renderQuincenaCheckbox("migue", 15, cuotaQuincenalMigue)}
+                  {renderQuincenaCheckbox("migue", 30, cuotaQuincenalMigue)}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Formularios: Nueva Meta y Débitos */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <form onSubmit={handleAddGoal} className="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+              <h3 className="font-bold text-sm text-stone-900">Nueva Meta del Fondo Familiar</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-500 mb-1">Nombre de la meta</label>
+                  <input
+                    type="text"
+                    placeholder="Ej. Impuesto Vehicular"
+                    value={goalName}
+                    onChange={(e) => setGoalName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-500 mb-1">Mes en que se paga</label>
+                  <select
+                    value={targetMonth}
+                    onChange={(e) => setTargetMonth(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+                  >
+                    {MONTHS_LIST.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-500 mb-1">Total de la meta ($)</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 400000"
+                    value={totalGoal}
+                    onChange={(e) => setTotalGoal(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-bold"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-stone-500 mb-1">Dividir en cuántos meses</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="24"
+                    value={monthsCount}
+                    onChange={(e) => setMonthsCount(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-bold"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-rose-600 mb-1">Total que aporta Aleja ($)</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 200000"
+                    value={alejaTotalGoal}
+                    onChange={(e) => setAlejaTotalGoal(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-indigo-600 mb-1">Total que aporta Migue ($)</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 200000"
+                    value={migueTotalGoal}
+                    onChange={(e) => setMigueTotalGoal(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                    required
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-stone-500 mb-1">Observaciones</label>
+                  <input
+                    type="text"
+                    placeholder="Ej. De enero a abril (4 meses)"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold"
+              >
+                Crear Meta Familiar
+              </button>
+            </form>
+
+            <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+              <h3 className="font-bold text-sm text-stone-900">Débitos / Retiros del Fondo</h3>
+              <form onSubmit={handleAddDebit} className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  placeholder="Observación (ej. Cambio a Reales)"
+                  value={debitConcept}
+                  onChange={(e) => setDebitConcept(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                  required
+                />
+                <input
+                  type="number"
+                  placeholder="Valor ($)"
+                  value={debitAmount}
+                  onChange={(e) => setDebitAmount(e.target.value)}
+                  className="w-full sm:w-36 px-3 py-2 rounded-xl border border-stone-300 text-sm"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold"
+                >
+                  Debitar
+                </button>
+              </form>
+
+              <div className="space-y-2 max-h-44 overflow-y-auto">
+                {debits.length === 0 ? (
+                  <p className="text-xs text-stone-400">Sin débitos registrados aún.</p>
+                ) : (
+                  debits.map((d) => (
+                    <div
+                      key={d.id}
+                      className="flex items-center justify-between text-xs bg-rose-50/50 border border-rose-100 px-3 py-2 rounded-xl"
+                    >
+                      <div>
+                        <span className="font-bold text-stone-800">{d.concept}</span>
+                        <span className="ml-2 text-stone-400">({d.by} · {d.date})</span>
+                      </div>
+                      <span className="font-bold text-rose-700">-{formatCOP(d.amount)}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PESTAÑA 3: PRÉSTAMOS Y CUENTAS CLARAS
+    // ============================================================================
+    function LoansTab({ loans, fb, user, basePublicPath, showToast }) {
+      const [concept, setConcept] = useState("");
+      const [amount, setAmount] = useState("");
+      const [lender, setLender] = useState("aleja");
+      const [mode, setMode] = useState("100");
+
+      const balanceSummary = useMemo(() => {
+        let migueOwesAleja = 0;
+        let alejaOwesMigue = 0;
+        loans
+          .filter((l) => !l.settled)
+          .forEach((l) => {
+            const pending = Math.max(0, Number(l.owedAmount || 0) - Number(l.paidAmount || 0));
+            if (l.lender === "aleja") migueOwesAleja += pending;
+            else alejaOwesMigue += pending;
+          });
+        return { migueOwesAleja, alejaOwesMigue, net: migueOwesAleja - alejaOwesMigue };
+      }, [loans]);
+
+      const handleAddLoan = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !concept.trim() || !amount) return;
+        const { sdk, db } = fb;
+        const total = Number(amount);
+        const owedAmount = mode === "50" ? Math.round(total / 2) : total;
+
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "loans"), {
+            concept: concept.trim(),
+            totalAmount: total,
+            owedAmount,
+            paidAmount: 0,
+            lender,
+            mode,
+            settled: false,
+            createdAt: new Date().toLocaleDateString("es-CO")
+          });
+          setConcept("");
+          setAmount("");
+          showToast("💸 Movimiento registrado en Préstamos");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleSettleLoan = async (loan) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "loans", loan.id), {
+            paidAmount: loan.owedAmount,
+            settled: true
+          });
+          showToast("✅ Deuda saldada");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleDeleteLoan = async (loan) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "loans", loan.id));
+          showToast("🗑️ Registro eliminado");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl border border-stone-200 p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                Balance Neto entre Pareja
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900 mt-1">
+                {balanceSummary.net === 0 && "¡Están a paz y salvo! ($ 0)"}
+                {balanceSummary.net > 0 && `Migue le debe a Aleja: ${formatCOP(balanceSummary.net)}`}
+                {balanceSummary.net < 0 && `Aleja le debe a Migue: ${formatCOP(Math.abs(balanceSummary.net))}`}
+              </h2>
+            </div>
+
+            <div className="flex gap-3 text-xs">
+              <div className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200">
+                <div className="text-rose-600 font-semibold">A favor de Aleja</div>
+                <div className="font-extrabold text-stone-900 text-sm">
+                  {formatCOP(balanceSummary.migueOwesAleja)}
+                </div>
+              </div>
+              <div className="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200">
+                <div className="text-indigo-600 font-semibold">A favor de Migue</div>
+                <div className="font-extrabold text-stone-900 text-sm">
+                  {formatCOP(balanceSummary.alejaOwesMigue)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleAddLoan}
+            className="bg-white rounded-2xl border border-stone-200 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+          >
+            <input
+              type="text"
+              placeholder="Concepto (ej. Mercado, Cena)"
+              value={concept}
+              onChange={(e) => setConcept(e.target.value)}
+              className="px-3.5 py-2 rounded-xl border border-stone-300 text-sm lg:col-span-2"
+              required
+            />
+            <input
+              type="number"
+              placeholder="Valor total ($)"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="px-3.5 py-2 rounded-xl border border-stone-300 text-sm"
+              required
+            />
+            <select
+              value={lender}
+              onChange={(e) => setLender(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+            >
+              <option value="aleja">Pagó / Prestó Aleja</option>
+              <option value="migue">Pagó / Prestó Migue</option>
+            </select>
+            <div className="flex gap-2">
+              <select
+                value={mode}
+                onChange={(e) => setMode(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+              >
+                <option value="100">Préstamo 100%</option>
+                <option value="50">Compartido 50/50</option>
+              </select>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold shrink-0"
+              >
+                +
+              </button>
+            </div>
+          </form>
+
+          <div className="bg-white rounded-2xl border border-stone-200 divide-y divide-stone-100">
+            {loans.length === 0 ? (
+              <div className="p-8 text-center text-xs text-stone-400">
+                No hay préstamos ni gastos compartidos pendientes.
+              </div>
+            ) : (
+              loans.map((loan) => (
+                <div
+                  key={loan.id}
+                  className={`p-4 flex flex-wrap items-center justify-between gap-3 ${
+                    loan.settled ? "bg-stone-50 opacity-60" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                          loan.lender === "aleja"
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-indigo-100 text-indigo-700"
+                        }`}
+                      >
+                        {loan.lender === "aleja" ? "Pagó Aleja" : "Pagó Migue"}
+                      </span>
+                      <span className="text-[11px] text-stone-400">
+                        {loan.mode === "50" ? "Mitad y mitad (50/50)" : "Préstamo completo (100%)"}
+                      </span>
+                    </div>
+                    <div className="font-bold text-sm text-stone-900 mt-1">{loan.concept}</div>
+                    <div className="text-xs text-stone-500">
+                      Total ticket: {formatCOP(loan.totalAmount)} · Deuda:{" "}
+                      <strong className="text-stone-900">{formatCOP(loan.owedAmount)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {!loan.settled ? (
+                      <button
+                        onClick={() => handleSettleLoan(loan)}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                      >
+                        Marcar Saldado
+                      </button>
+                    ) : (
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                        Saldado
+                      </span>
+                    )}
+                    <button
+                      onClick={() => handleDeleteLoan(loan)}
+                      className="p-1.5 text-stone-400 hover:text-rose-600"
+                    >
+                      <Icon name="trash" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PESTAÑA 4: TAREAS PENDIENTES ENTRE PAREJA
+    // ============================================================================
+    function TasksTab({ tasks, fb, user, basePublicPath, actorLabel, showToast }) {
+      const [title, setTitle] = useState("");
+      const [assignee, setAssignee] = useState("migue");
+      const [priority, setPriority] = useState("Media");
+      const [dueDate, setDueDate] = useState("");
+
+      const handleAddTask = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !title.trim()) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tasks"), {
+            title: title.trim(),
+            assignee,
+            priority,
+            dueDate,
+            createdBy: actorLabel,
+            done: false
+          });
+          setTitle("");
+          setDueDate("");
+          showToast("📌 Tarea asignada");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleToggleTask = async (task) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "tasks", task.id), { done: !task.done });
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleDeleteTask = async (task) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tasks", task.id));
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const alejaTasks = tasks.filter((t) => t.assignee === "aleja");
+      const migueTasks = tasks.filter((t) => t.assignee === "migue");
+
+      return (
+        <div className="space-y-6">
+          <form
+            onSubmit={handleAddTask}
+            className="bg-white rounded-2xl border border-stone-200 p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+          >
+            <input
+              type="text"
+              placeholder="Ej. Revisar vuelos a Argentina, pedir cita médica..."
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="px-3.5 py-2 rounded-xl border border-stone-300 text-sm lg:col-span-2"
+              required
+            />
+            <select
+              value={assignee}
+              onChange={(e) => setAssignee(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+            >
+              <option value="migue">Para: Migue</option>
+              <option value="aleja">Para: Aleja</option>
+            </select>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
+            >
+              <option value="Alta">Prioridad Alta</option>
+              <option value="Media">Prioridad Media</option>
+              <option value="Baja">Prioridad Baja</option>
+            </select>
+            <div className="flex gap-2">
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold shrink-0"
+              >
+                +
+              </button>
+            </div>
+          </form>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <TaskColumn
+              title="Tareas de Aleja"
+              color="rose"
+              items={alejaTasks}
+              onToggle={handleToggleTask}
+              onDelete={handleDeleteTask}
+            />
+            <TaskColumn
+              title="Tareas de Migue"
+              color="indigo"
+              items={migueTasks}
+              onToggle={handleToggleTask}
+              onDelete={handleDeleteTask}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    function TaskColumn({ title, color, items, onToggle, onDelete }) {
+      return (
+        <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div
+            className={`px-5 py-3.5 font-extrabold text-sm text-white ${
+              color === "rose" ? "bg-rose-500" : "bg-indigo-600"
+            }`}
+          >
+            {title} ({items.filter((i) => !i.done).length} pendientes)
+          </div>
+          <div className="divide-y divide-stone-100">
+            {items.length === 0 ? (
+              <div className="p-6 text-center text-xs text-stone-400">Sin tareas asignadas.</div>
+            ) : (
+              items.map((t) => (
+                <div key={t.id} className="p-4 flex items-center justify-between gap-3">
+                  <button
+                    onClick={() => onToggle(t)}
+                    className="flex items-start gap-3 text-left flex-1"
+                  >
+                    <Icon
+                      name={t.done ? "check" : "circle"}
+                      className={`w-5 h-5 shrink-0 mt-0.5 ${t.done ? "text-emerald-600" : "text-stone-300"}`}
+                    />
+                    <div>
+                      <div
+                        className={`text-sm font-semibold ${
+                          t.done ? "line-through text-stone-400" : "text-stone-900"
+                        }`}
+                      >
+                        {t.title}
+                      </div>
+                      <div className="text-[11px] text-stone-400 mt-0.5">
+                        Prioridad {t.priority} · Por {t.createdBy}
+                        {t.dueDate ? ` · Límite: ${t.dueDate}` : ""}
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => onDelete(t)}
+                    className="text-stone-300 hover:text-rose-600 p-1"
+                  >
+                    <Icon name="trash" className="w-4 h-4" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // PESTAÑA 5: PRÓXIMO PROYECTO
+    // ============================================================================
+    function NextProjectTab({ items, fb, user, basePublicPath, showToast }) {
+      const [customProjects, setCustomProjects] = useState([]);
+      const [selectedProject, setSelectedProject] = useState("");
+      const [newProjectName, setNewProjectName] = useState("");
+      const [showNewProjectInput, setShowNewProjectInput] = useState(false);
+
+      const [category, setCategory] = useState("Tiquetes");
+      const [customCategory, setCustomCategory] = useState("");
+      const [concept, setConcept] = useState("");
+      const [estimated, setEstimated] = useState("");
+
+      const projectList = useMemo(() => {
+        const fromItems = items.map((i) => (i.projectName || "").trim()).filter(Boolean);
+        return Array.from(new Set([...fromItems, ...customProjects]));
+      }, [items, customProjects]);
+
+      useEffect(() => {
+        if (projectList.length > 0 && !projectList.includes(selectedProject)) {
+          setSelectedProject(projectList[0]);
+        } else if (projectList.length === 0 && selectedProject) {
+          setSelectedProject("");
+        }
+      }, [projectList, selectedProject]);
+
+      const projectItems = useMemo(
+        () => items.filter((i) => (i.projectName || "").trim() === selectedProject),
+        [items, selectedProject]
+      );
+
+      const totalEstimated = projectItems.reduce((acc, i) => acc + Number(i.estimated || 0), 0);
+      const totalPaid = projectItems.reduce(
+        (acc, i) => acc + (i.status === "Pagado" ? Number(i.estimated || 0) : Number(i.paidAmount || 0)),
+        0
+      );
+      const totalPending = Math.max(0, totalEstimated - totalPaid);
+
+      const handleCreateProject = (e) => {
+        e.preventDefault();
+        const trimmed = newProjectName.trim();
+        if (!trimmed) return;
+        if (!projectList.includes(trimmed)) setCustomProjects((prev) => [...prev, trimmed]);
+        setSelectedProject(trimmed);
+        setNewProjectName("");
+        setShowNewProjectInput(false);
+        showToast(`✨ Proyecto "${trimmed}" listo para agregar costos`);
+      };
+
+      const handleAddItem = async (e) => {
+        e.preventDefault();
+        if (!user || !fb || !selectedProject || !concept.trim() || !estimated) return;
+        const { sdk, db } = fb;
+        const finalCategory =
+          category === "Otro" && customCategory.trim() ? customCategory.trim() : category;
+
+        try {
+          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tripItems"), {
+            projectName: selectedProject,
+            category: finalCategory,
+            concept: concept.trim(),
+            estimated: Number(estimated),
+            paidAmount: 0,
+            status: "Pendiente"
+          });
+          setConcept("");
+          setEstimated("");
+          setCustomCategory("");
+          showToast("➕ Costo agregado al proyecto");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleTogglePaid = async (item) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        const isCurrentlyPaid = item.status === "Pagado";
+        const nextStatus = isCurrentlyPaid ? "Pendiente" : "Pagado";
+        const nextPaidAmount = isCurrentlyPaid ? 0 : Number(item.estimated || 0);
+
+        try {
+          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id), {
+            paidAmount: nextPaidAmount,
+            status: nextStatus
+          });
+          showToast(nextStatus === "Pagado" ? "✅ Marcado como pagado" : "↩️ Marcado como pendiente");
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const handleDelete = async (item) => {
+        if (!user || !fb) return;
+        const { sdk, db } = fb;
+        try {
+          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id));
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg sm:text-xl font-extrabold text-stone-900 flex items-center gap-2">
+                  <Icon name="plane" className="w-5 h-5 text-amber-500" />
+                  Próximo Proyecto
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Crea un proyecto y organiza los gastos compartidos entre ambos
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowNewProjectInput(!showNewProjectInput)}
+                className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"
+              >
+                <Icon name="plus" className="w-4 h-4" />
+                Crear Nuevo Proyecto
+              </button>
+            </div>
+
+            {showNewProjectInput && (
+              <form
+                onSubmit={handleCreateProject}
+                className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-stone-100"
+              >
+                <input
+                  type="text"
+                  placeholder="Nombre del proyecto (ej. Viaje Argentina, Eje Cafetero...)"
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold"
+                >
+                  Crear Proyecto
+                </button>
+              </form>
+            )}
+
+            {projectList.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-xs font-semibold text-stone-500 mr-1">Proyecto activo:</span>
+                {projectList.map((proj) => {
+                  const active = proj === selectedProject;
+                  return (
+                    <button
+                      key={proj}
+                      type="button"
+                      onClick={() => setSelectedProject(proj)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        active
+                          ? "bg-amber-500 text-white border-amber-500 shadow-xs"
+                          : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100"
+                      }`}
+                    >
+                      {proj}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {!selectedProject ? (
+            <div className="bg-white rounded-3xl border border-dashed border-stone-300 p-10 text-center space-y-2">
+              <div className="text-3xl">✈️</div>
+              <h3 className="font-extrabold text-base text-stone-800">No hay proyectos creados aún</h3>
+              <p className="text-xs text-stone-500">
+                Haz clic en <strong>“Crear Nuevo Proyecto”</strong> arriba para empezar a planear el presupuesto.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white rounded-2xl border border-stone-200 p-5">
+                  <div className="text-xs font-semibold text-stone-500">Presupuesto Total Estimado</div>
+                  <div className="text-2xl font-extrabold text-stone-900 mt-1">
+                    {formatCOP(totalEstimated)}
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl border border-stone-200 p-5">
+                  <div className="text-xs font-semibold text-emerald-600">Ya Pagado</div>
+                  <div className="text-2xl font-extrabold text-emerald-700 mt-1">
+                    {formatCOP(totalPaid)}
+                  </div>
+                </div>
+                <div className="bg-amber-500 text-white rounded-2xl p-5 shadow-md">
+                  <div className="text-xs font-semibold opacity-90">Falta por Pagar</div>
+                  <div className="text-2xl font-extrabold mt-1">{formatCOP(totalPending)}</div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleAddItem}
+                className="bg-white rounded-2xl border border-stone-200 p-5 space-y-3"
+              >
+                <div className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+                  Agregar gasto a: <span className="text-stone-900">{selectedProject}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold bg-white"
+                  >
+                    <option value="Tiquetes">Tiquetes</option>
+                    <option value="Hospedaje">Hospedaje</option>
+                    <option value="Hospedaje Fito">Hospedaje Fito</option>
+                    <option value="Actividades">Actividades</option>
+                    <option value="Gasolina">Gasolina</option>
+                    <option value="Peajes">Peajes</option>
+                    <option value="Comida">Comida</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+
+                  {category === "Otro" && (
+                    <input
+                      type="text"
+                      placeholder="¿Cuál categoría?"
+                      value={customCategory}
+                      onChange={(e) => setCustomCategory(e.target.value)}
+                      className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                      required
+                    />
+                  )}
+
+                  <input
+                    type="text"
+                    placeholder="Detalle (ej. Vuelos, Hotel, Peaje Túnel...)"
+                    value={concept}
+                    onChange={(e) => setConcept(e.target.value)}
+                    className={`px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm ${
+                      category === "Otro" ? "" : "lg:col-span-2"
+                    }`}
+                    required
+                  />
+
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      placeholder="Costo estimado ($)"
+                      value={estimated}
+                      onChange={(e) => setEstimated(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold shrink-0"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <div className="bg-white rounded-2xl border border-stone-200 divide-y divide-stone-100">
+                {projectItems.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-stone-400">
+                    Agrega costos para <strong>{selectedProject}</strong>.
+                  </div>
+                ) : (
+                  projectItems.map((item) => {
+                    const isPaid = item.status === "Pagado";
+                    return (
+                      <div
+                        key={item.id}
+                        className={`p-4 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                          isPaid ? "bg-emerald-50/40" : "hover:bg-stone-50"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePaid(item)}
+                          className="flex items-center gap-3 text-left flex-1 min-w-0"
+                        >
+                          <Icon
+                            name={isPaid ? "check" : "circle"}
+                            className={`w-5 h-5 shrink-0 ${isPaid ? "text-emerald-600" : "text-stone-300"}`}
+                          />
+                          <div className="min-w-0">
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                              {item.category}
+                            </span>
+                            <div
+                              className={`font-bold text-sm mt-1 truncate ${
+                                isPaid ? "line-through text-stone-400" : "text-stone-900"
+                              }`}
+                            >
+                              {item.concept}
+                            </div>
+                          </div>
+                        </button>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span
+                            className={`text-sm font-extrabold ${
+                              isPaid ? "text-emerald-700" : "text-stone-900"
+                            }`}
+                          >
+                            {formatCOP(item.estimated)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            className="p-1.5 text-stone-400 hover:text-rose-600"
+                          >
+                            <Icon name="trash" className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // MODAL DE RECORDATORIOS POR WHATSAPP
+    // ============================================================================
+    function WhatsAppModal({ expenses, expensePayments, loans, tasks, onClose }) {
+      const [scope, setScope] = useState("both");
+      const [quincenaFilter, setQuincenaFilter] = useState(15);
+
+      const summaryText = useMemo(() => {
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = MONTHS_LIST[now.getMonth()] || "Diciembre";
+        const curPeriod = `${curYear}_${curMonth}`;
+
+        const lines = [];
+        lines.push(`🐰 *LA CONEJERA FINANZAS — ${curMonth} ${curYear} (Quincena ${quincenaFilter})*`);
+        lines.push("");
+
+        const buildPersonSection = (ownerKey, label) => {
+          const pending = expenses.filter((e) => {
+            if (e.owner !== ownerKey || Number(e.day) !== Number(quincenaFilter)) return false;
+            const payRec = (expensePayments || []).find(
+              (p) => p.periodKey === curPeriod && p.expenseId === e.id
+            );
+            const isPaid = payRec
+              ? Boolean(payRec.paid)
+              : curYear === 2026 && curMonth === "Diciembre"
+                ? Boolean(e.paid)
+                : false;
+            return !isPaid;
+          });
+          const totalPending = pending.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+          lines.push(`📌 *Pendientes de ${label} (Día ${quincenaFilter}):*`);
+          if (pending.length === 0) {
+            lines.push("   ✅ ¡Todo pagado en esta quincena!");
+          } else {
+            pending.forEach((p) => lines.push(`   • ${p.name}: ${formatCOP(p.amount)}`));
+            lines.push(`   *Total por pagar:* ${formatCOP(totalPending)}`);
+          }
+          lines.push("");
+        };
+
+        if (scope === "aleja" || scope === "both") buildPersonSection("aleja", "Aleja");
+        if (scope === "migue" || scope === "both") buildPersonSection("migue", "Migue");
+
+        const openTasks = tasks.filter((t) => !t.done);
+        if (openTasks.length > 0) {
+          lines.push("📝 *Tareas Pendientes:*");
+          openTasks.slice(0, 5).forEach((t) => {
+            lines.push(`   • [${t.assignee === "aleja" ? "Aleja" : "Migue"}] ${t.title}`);
+          });
+          lines.push("");
+        }
+
+        const openLoans = loans.filter((l) => !l.settled);
+        if (openLoans.length > 0) {
+          lines.push("💸 *Préstamos / Cuentas por cuadrar:*");
+          openLoans.forEach((l) => {
+            const rest = Math.max(0, Number(l.owedAmount || 0) - Number(l.paidAmount || 0));
+            lines.push(
+              `   • ${l.concept} (${l.lender === "aleja" ? "A favor Aleja" : "A favor Migue"}): ${formatCOP(rest)}`
+            );
+          });
+        }
+
+        return lines.join("\n");
+      }, [scope, quincenaFilter, expenses, expensePayments, loans, tasks]);
+
+      const handleSendWhatsApp = () => {
+        const url = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-lg text-stone-900 flex items-center gap-2">
+                <Icon name="whatsapp" className="w-5 h-5 text-emerald-600" />
+                Recordatorio por WhatsApp
+              </h3>
+              <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-stone-100">
+                <Icon name="x" className="w-5 h-5 text-stone-500" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={scope}
+                onChange={(e) => setScope(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white"
+              >
+                <option value="both">Resumen de Ambos</option>
+                <option value="aleja">Solo Aleja</option>
+                <option value="migue">Solo Migue</option>
+              </select>
+
+              <select
+                value={quincenaFilter}
+                onChange={(e) => setQuincenaFilter(Number(e.target.value))}
+                className="px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold bg-white"
+              >
+                <option value={15}>Quincena del 15</option>
+                <option value={30}>Quincena del 30</option>
+              </select>
+            </div>
+
+            <textarea
+              readOnly
+              value={summaryText}
+              rows={11}
+              className="w-full p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-mono text-stone-800"
+            />
+
+            <div className="flex gap-2">
+              <button
+                onClick={handleSendWhatsApp}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2"
+              >
+                <Icon name="whatsapp" className="w-4 h-4" />
+                Enviar por WhatsApp
+              </button>
+              <button
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
