@@ -528,27 +528,85 @@
       }).format(num);
     }
 
+    const STORAGE_PREFIX = "la_conejera_v1_";
+
+    function loadStoredArray(key, fallback = []) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveStoredArray(key, value) {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+      } catch (err) {
+        console.warn("No se pudo guardar en almacenamiento local:", err);
+      }
+    }
+
     function App() {
       const [fb, setFb] = useState(null);
       const [user, setUser] = useState(null);
-      const [activeProfileKey, setActiveProfileKey] = useState("");
+      const [activeProfileKey, setActiveProfileKey] = useState(() => {
+        try {
+          return localStorage.getItem(STORAGE_PREFIX + "active_profile") || "";
+        } catch {
+          return "";
+        }
+      });
       const [activeTab, setActiveTab] = useState("finances");
       const [authReady, setAuthReady] = useState(false);
 
-      const [expenses, setExpenses] = useState([]);
-      const [expensePayments, setExpensePayments] = useState([]);
-      const [extraIncomes, setExtraIncomes] = useState([]);
-      const [goals, setGoals] = useState([]);
-      const [contributions, setContributions] = useState([]);
-      const [debits, setDebits] = useState([]);
-      const [loans, setLoans] = useState([]);
-      const [tasks, setTasks] = useState([]);
-      const [tripItems, setTripItems] = useState([]);
+      const [expenses, setExpenses] = useState(() =>
+        loadStoredArray(
+          "expenses",
+          INITIAL_EXPENSES.map((e, i) => ({ id: `init_exp_${i}`, ...e }))
+        )
+      );
+      const [expensePayments, setExpensePayments] = useState(() =>
+        loadStoredArray("expensePayments", [])
+      );
+      const [extraIncomes, setExtraIncomes] = useState(() =>
+        loadStoredArray("extraIncomes", [])
+      );
+      const [goals, setGoals] = useState(() =>
+        loadStoredArray(
+          "fundGoals",
+          INITIAL_GOALS.map((g, i) => ({ id: `init_goal_${i}`, ...g }))
+        )
+      );
+      const [contributions, setContributions] = useState(() =>
+        loadStoredArray("fundContributions", [])
+      );
+      const [debits, setDebits] = useState(() => loadStoredArray("fundDebits", []));
+      const [loans, setLoans] = useState(() => loadStoredArray("loans", []));
+      const [tasks, setTasks] = useState(() => loadStoredArray("tasks", []));
+      const [tripItems, setTripItems] = useState(() =>
+        loadStoredArray(
+          "tripItems",
+          INITIAL_TRIP_ITEMS.map((t, i) => ({ id: `init_trip_${i}`, ...t }))
+        )
+      );
 
       const [toastMsg, setToastMsg] = useState("");
       const [showWhatsApp, setShowWhatsApp] = useState(false);
 
       const basePublicPath = useMemo(() => ["artifacts", appId, "public", "data"], []);
+
+      useEffect(() => { saveStoredArray("expenses", expenses); }, [expenses]);
+      useEffect(() => { saveStoredArray("expensePayments", expensePayments); }, [expensePayments]);
+      useEffect(() => { saveStoredArray("extraIncomes", extraIncomes); }, [extraIncomes]);
+      useEffect(() => { saveStoredArray("fundGoals", goals); }, [goals]);
+      useEffect(() => { saveStoredArray("fundContributions", contributions); }, [contributions]);
+      useEffect(() => { saveStoredArray("fundDebits", debits); }, [debits]);
+      useEffect(() => { saveStoredArray("loans", loans); }, [loans]);
+      useEffect(() => { saveStoredArray("tasks", tasks); }, [tasks]);
+      useEffect(() => { saveStoredArray("tripItems", tripItems); }, [tripItems]);
 
       const showToast = (msg) => {
         setToastMsg(msg);
@@ -575,7 +633,8 @@
           setTripItems((prev) => [...prev, newRecord]);
         }
 
-        if (fb && user) {
+        const isRealFirebase = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "demo-key";
+        if (isRealFirebase && fb && user) {
           try {
             const { sdk, db } = fb;
             await sdk.addDoc(sdk.collection(db, ...basePublicPath, collectionName), data);
@@ -588,31 +647,41 @@
 
       useEffect(() => {
         const setupFirebase = () => {
-          if (!window.FirebaseSDK) return;
           const sdk = window.FirebaseSDK;
-          const app = sdk.initializeApp(firebaseConfig);
-          const auth = sdk.getAuth(app);
-          const db = sdk.getFirestore(app);
-          setFb({ sdk, auth, db });
-
-          const initAuth = async () => {
-            try {
-              if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                await sdk.signInWithCustomToken(auth, __initial_auth_token);
-              } else {
-                await sdk.signInAnonymously(auth);
-              }
-            } catch (err) {
-              console.warn("Auth fallback activo:", err);
-            } finally {
-              setAuthReady(true);
-            }
-          };
-          initAuth();
-          sdk.onAuthStateChanged(auth, (u) => {
-            setUser(u || { uid: "local-session" });
+          if (!sdk) return;
+          const isRealFirebase = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "demo-key";
+          if (!isRealFirebase) {
+            setUser({ uid: "local-session" });
             setAuthReady(true);
-          });
+            return;
+          }
+          try {
+            const app = sdk.initializeApp(firebaseConfig);
+            const auth = sdk.getAuth(app);
+            const db = sdk.getFirestore(app);
+            setFb({ sdk, auth, db });
+
+            const initAuth = async () => {
+              try {
+                if (typeof window.__initial_auth_token !== "undefined" && window.__initial_auth_token) {
+                  await sdk.signInWithCustomToken(auth, window.__initial_auth_token);
+                } else {
+                  await sdk.signInAnonymously(auth);
+                }
+              } catch (err) {
+                console.warn("Auth fallback:", err);
+              }
+            };
+            initAuth();
+            sdk.onAuthStateChanged(auth, (u) => {
+              setUser(u || { uid: "local-session" });
+              setAuthReady(true);
+            });
+          } catch (err) {
+            console.warn("Firebase init fallback:", err);
+            setUser({ uid: "local-session" });
+            setAuthReady(true);
+          }
         };
 
         if (window.FirebaseSDK) {
@@ -630,7 +699,8 @@
       }, []);
 
       useEffect(() => {
-        if (!authReady || !fb) return;
+        const isRealFirebase = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "demo-key";
+        if (!isRealFirebase || !authReady || !fb) return;
         const { sdk, db } = fb;
 
         const seedInitialData = async () => {
@@ -646,23 +716,9 @@
               for (const trip of INITIAL_TRIP_ITEMS) {
                 await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tripItems"), trip);
               }
-            } else {
-              const goalSnap = await sdk.getDocs(sdk.collection(db, ...basePublicPath, "fundGoals"));
-              if (goalSnap.empty) {
-                setGoals(INITIAL_GOALS.map((g, idx) => ({ id: `init_goal_${idx}`, ...g })));
-              }
             }
           } catch (err) {
             console.warn("Seed fallback a datos base locales:", err);
-            setExpenses((prev) =>
-              prev.length > 0 ? prev : INITIAL_EXPENSES.map((e, i) => ({ id: `init_exp_${i}`, ...e }))
-            );
-            setGoals((prev) =>
-              prev.length > 0 ? prev : INITIAL_GOALS.map((g, i) => ({ id: `init_goal_${i}`, ...g }))
-            );
-            setTripItems((prev) =>
-              prev.length > 0 ? prev : INITIAL_TRIP_ITEMS.map((t, i) => ({ id: `init_trip_${i}`, ...t }))
-            );
           }
         };
         seedInitialData();
@@ -676,12 +732,16 @@
         );
         const unsubExpensePayments = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "expensePayments"),
-          (snap) => setExpensePayments(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (snap) => {
+            if (!snap.empty) setExpensePayments(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
           (err) => console.warn(err)
         );
         const unsubIncomes = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "extraIncomes"),
-          (snap) => setExtraIncomes(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (snap) => {
+            if (!snap.empty) setExtraIncomes(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
           (err) => console.warn(err)
         );
         const unsubGoals = sdk.onSnapshot(
@@ -693,22 +753,30 @@
         );
         const unsubContribs = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "fundContributions"),
-          (snap) => setContributions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (snap) => {
+            if (!snap.empty) setContributions(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
           (err) => console.warn(err)
         );
         const unsubDebits = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "fundDebits"),
-          (snap) => setDebits(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (snap) => {
+            if (!snap.empty) setDebits(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
           (err) => console.warn(err)
         );
         const unsubLoans = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "loans"),
-          (snap) => setLoans(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (snap) => {
+            if (!snap.empty) setLoans(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
           (err) => console.warn(err)
         );
         const unsubTasks = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "tasks"),
-          (snap) => setTasks(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          (snap) => {
+            if (!snap.empty) setTasks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
           (err) => console.warn(err)
         );
         const unsubTrip = sdk.onSnapshot(
@@ -735,6 +803,9 @@
       const handleSelectProfile = (key) => {
         setActiveProfileKey(key);
         setActiveTab("finances");
+        try {
+          localStorage.setItem(STORAGE_PREFIX + "active_profile", key);
+        } catch {}
       };
 
       const handleRestoreBase = async () => {
