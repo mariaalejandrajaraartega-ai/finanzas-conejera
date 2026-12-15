@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="La Conejera" />
   <title>La Conejera Family Finance 🏡</title>
-  <!-- Miniatura de casita y conejo para pantalla de inicio (Android / iOS / Navegador) -->
   <link
     id="apple-touch-icon"
     rel="apple-touch-icon"
@@ -21,16 +20,12 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23F8EBDD'/%3E%3Cpath d='M32 88 L90 36 L148 88 V144 H32 Z' fill='%23E7B894' stroke='%239C6644' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M24 90 L90 30 L156 90' fill='none' stroke='%23C86D51' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='78' cy='116' rx='7' ry='18' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Cellipse cx='102' cy='116' rx='7' ry='18' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Ccircle cx='90' cy='134' r='17' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Ccircle cx='84' cy='132' r='2.3' fill='%234A3528'/%3E%3Ccircle cx='96' cy='132' r='2.3' fill='%234A3528'/%3E%3Ccircle cx='90' cy='137' r='2.5' fill='%23E88D88'/%3E%3C/svg%3E"
   />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuentes cálidas y amigables: Plus Jakarta Sans & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- React & ReactDOM -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <!-- Babel para compilar JSX en el navegador -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     body {
@@ -45,19 +40,11 @@
     h1, h2, h3, .font-cozy {
       font-family: 'Nunito', sans-serif;
     }
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    .animate-float {
-      animation: floatSoft 3.6s ease-in-out infinite;
-    }
   </style>
 </head>
 <body class="text-stone-800 antialiased selection:bg-rose-200 selection:text-rose-900">
   <div id="root"></div>
 
-  <!-- Firebase SDK (Modular v11.6.1) expuesto en window.FirebaseSDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -92,7 +79,6 @@
     window.dispatchEvent(new Event("firebase-sdk-ready"));
   </script>
 
-  <!-- Código completo de la aplicación -->
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
@@ -108,9 +94,6 @@
             projectId: "demo-project"
           };
 
-    // ============================================================================
-    // FONDO LIMPIO SIN MASCOTAS + GENERADOR DE MINIATURA PNG PARA PANTALLA DE INICIO
-    // ============================================================================
     function PetsCornerBackdrop() {
       useEffect(() => {
         try {
@@ -120,13 +103,11 @@
           const ctx = canvas.getContext("2d");
           if (!ctx) return;
 
-          // Fondo cálido crema
           ctx.fillStyle = "#F8EBDD";
           ctx.beginPath();
           ctx.roundRect(0, 0, 512, 512, 110);
           ctx.fill();
 
-          // Casita acogedora
           ctx.fillStyle = "#E7B894";
           ctx.strokeStyle = "#9C6644";
           ctx.lineWidth = 14;
@@ -141,7 +122,6 @@
           ctx.fill();
           ctx.stroke();
 
-          // Techo terracota
           ctx.strokeStyle = "#C86D51";
           ctx.lineWidth = 24;
           ctx.lineCap = "round";
@@ -151,7 +131,6 @@
           ctx.lineTo(440, 256);
           ctx.stroke();
 
-          // Orejas de conejo
           ctx.fillStyle = "#FFFDF9";
           ctx.strokeStyle = "#9C6644";
           ctx.lineWidth = 9;
@@ -165,7 +144,6 @@
           ctx.fill();
           ctx.stroke();
 
-          // Interior rosado de las orejas
           ctx.fillStyle = "#F4B6AE";
           ctx.beginPath();
           ctx.ellipse(222, 278, 8, 32, -0.06, 0, Math.PI * 2);
@@ -174,7 +152,6 @@
           ctx.ellipse(290, 278, 8, 32, 0.06, 0, Math.PI * 2);
           ctx.fill();
 
-          // Carita del conejo
           ctx.fillStyle = "#FFFDF9";
           ctx.strokeStyle = "#9C6644";
           ctx.lineWidth = 9;
@@ -183,7 +160,6 @@
           ctx.fill();
           ctx.stroke();
 
-          // Mejillas, ojos y nariz
           ctx.fillStyle = "#F39B96";
           ctx.beginPath();
           ctx.ellipse(222, 344, 10, 6.5, 0, 0, Math.PI * 2);
@@ -212,9 +188,6 @@
       return null;
     }
 
-    // ============================================================================
-    // COMPONENTE DE ÍCONOS SVG AUTÓNOMOS (SIN DEPENDENCIAS EXTERNAS)
-    // ============================================================================
     function Icon({ name, className = "w-4 h-4" }) {
       const common = {
         xmlns: "http://www.w3.org/2000/svg",
@@ -410,9 +383,6 @@
       }
     }
 
-    // ============================================================================
-    // CONSTANTES Y DATOS BASE ESTÁNDAR
-    // ============================================================================
     const CATEGORIES = {
       CASA: { label: "Casa", color: "bg-amber-100 text-amber-800 border-amber-200", bar: "bg-amber-500", icon: "home" },
       MASCOTAS: { label: "Mascotas", color: "bg-emerald-100 text-emerald-800 border-emerald-200", bar: "bg-emerald-500", icon: "paw" },
@@ -437,7 +407,6 @@
     };
 
     const INITIAL_EXPENSES = [
-      // ALEJA - QUINCENA 15
       { owner: "aleja", name: "Ahorro Grupal (Fondo Familiar)", category: "AHORRO", day: 15, amount: 251000, paid: false },
       { owner: "aleja", name: "Arriendo AXM", category: "FAMILIA", day: 15, amount: 150000, paid: false },
       { owner: "aleja", name: "Banco", category: "OBLIGACIONES", day: 15, amount: 550000, paid: false },
@@ -453,13 +422,10 @@
       { owner: "aleja", name: "Cicatriz", category: "PERSONAL", day: 15, amount: 95000, paid: false },
       { owner: "aleja", name: "Mamá + Uñas", category: "FAMILIA", day: 15, amount: 160000, paid: false },
       { owner: "aleja", name: "Tequila", category: "MASCOTAS", day: 15, amount: 60000, paid: false },
-      // ALEJA - QUINCENA 30
       { owner: "aleja", name: "Albita", category: "CASA", day: 30, amount: 90000, paid: false },
       { owner: "aleja", name: "Arriendo AXM", category: "FAMILIA", day: 30, amount: 150000, paid: false },
       { owner: "aleja", name: "Banco Davivienda", category: "OBLIGACIONES", day: 30, amount: 144000, paid: false },
       { owner: "aleja", name: "Carro", category: "CASA", day: 30, amount: 550000, paid: false },
-
-      // MIGUE - QUINCENA 15
       { owner: "migue", name: "Arriendo", category: "CASA", day: 15, amount: 850000, paid: false },
       { owner: "migue", name: "Comida", category: "CASA", day: 15, amount: 350000, paid: false },
       { owner: "migue", name: "Mamá", category: "FAMILIA", day: 15, amount: 100000, paid: false },
@@ -472,7 +438,6 @@
       { owner: "migue", name: "Albita", category: "CASA", day: 15, amount: 90000, paid: false },
       { owner: "migue", name: "EPM", category: "CASA", day: 15, amount: 120000, paid: false },
       { owner: "migue", name: "Parqueadero Nequi", category: "TRANSPORTE", day: 15, amount: 84000, paid: false },
-      // MIGUE - QUINCENA 30
       { owner: "migue", name: "Arriendo", category: "CASA", day: 30, amount: 850000, paid: false },
       { owner: "migue", name: "Fito (Guau)", category: "MASCOTAS", day: 30, amount: 120000, paid: false },
       { owner: "migue", name: "Comida", category: "CASA", day: 30, amount: 350000, paid: false },
@@ -563,14 +528,12 @@
       }).format(num);
     }
 
-    // ============================================================================
-    // COMPONENTE PRINCIPAL
-    // ============================================================================
     function App() {
       const [fb, setFb] = useState(null);
       const [user, setUser] = useState(null);
       const [activeProfileKey, setActiveProfileKey] = useState("");
       const [activeTab, setActiveTab] = useState("finances");
+      const [authReady, setAuthReady] = useState(false);
 
       const [expenses, setExpenses] = useState([]);
       const [expensePayments, setExpensePayments] = useState([]);
@@ -592,7 +555,37 @@
         setTimeout(() => setToastMsg((prev) => (prev === msg ? "" : prev)), 3000);
       };
 
-      // Inicializar Firebase cuando el módulo esté cargado
+      const persistAddDoc = async (collectionName, data) => {
+        const tempId = `${collectionName}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const newRecord = { id: tempId, ...data };
+
+        if (collectionName === "extraIncomes") {
+          setExtraIncomes((prev) => [...prev, newRecord]);
+        } else if (collectionName === "fundGoals") {
+          setGoals((prev) => [...prev, newRecord]);
+        } else if (collectionName === "expenses") {
+          setExpenses((prev) => [...prev, newRecord]);
+        } else if (collectionName === "fundDebits") {
+          setDebits((prev) => [...prev, newRecord]);
+        } else if (collectionName === "loans") {
+          setLoans((prev) => [...prev, newRecord]);
+        } else if (collectionName === "tasks") {
+          setTasks((prev) => [...prev, newRecord]);
+        } else if (collectionName === "tripItems") {
+          setTripItems((prev) => [...prev, newRecord]);
+        }
+
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.addDoc(sdk.collection(db, ...basePublicPath, collectionName), data);
+          } catch (err) {
+            console.warn("Firestore addDoc warning:", err);
+          }
+        }
+        return newRecord;
+      };
+
       useEffect(() => {
         const setupFirebase = () => {
           if (!window.FirebaseSDK) return;
@@ -610,11 +603,16 @@
                 await sdk.signInAnonymously(auth);
               }
             } catch (err) {
-              console.error("Error auth:", err);
+              console.warn("Auth fallback activo:", err);
+            } finally {
+              setAuthReady(true);
             }
           };
           initAuth();
-          sdk.onAuthStateChanged(auth, (u) => setUser(u));
+          sdk.onAuthStateChanged(auth, (u) => {
+            setUser(u || { uid: "local-session" });
+            setAuthReady(true);
+          });
         };
 
         if (window.FirebaseSDK) {
@@ -622,11 +620,17 @@
         } else {
           window.addEventListener("firebase-sdk-ready", setupFirebase, { once: true });
         }
+
+        const fallbackTimer = setTimeout(() => {
+          setAuthReady(true);
+          setUser((prev) => prev || { uid: "local-session" });
+        }, 1500);
+
+        return () => clearTimeout(fallbackTimer);
       }, []);
 
-      // Sincronización en tiempo real con Firestore
       useEffect(() => {
-        if (!user || !fb) return;
+        if (!authReady || !fb) return;
         const { sdk, db } = fb;
 
         const seedInitialData = async () => {
@@ -642,57 +646,77 @@
               for (const trip of INITIAL_TRIP_ITEMS) {
                 await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tripItems"), trip);
               }
+            } else {
+              const goalSnap = await sdk.getDocs(sdk.collection(db, ...basePublicPath, "fundGoals"));
+              if (goalSnap.empty) {
+                setGoals(INITIAL_GOALS.map((g, idx) => ({ id: `init_goal_${idx}`, ...g })));
+              }
             }
           } catch (err) {
-            console.error("Error seeding:", err);
+            console.warn("Seed fallback a datos base locales:", err);
+            setExpenses((prev) =>
+              prev.length > 0 ? prev : INITIAL_EXPENSES.map((e, i) => ({ id: `init_exp_${i}`, ...e }))
+            );
+            setGoals((prev) =>
+              prev.length > 0 ? prev : INITIAL_GOALS.map((g, i) => ({ id: `init_goal_${i}`, ...g }))
+            );
+            setTripItems((prev) =>
+              prev.length > 0 ? prev : INITIAL_TRIP_ITEMS.map((t, i) => ({ id: `init_trip_${i}`, ...t }))
+            );
           }
         };
         seedInitialData();
 
         const unsubExpenses = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "expenses"),
-          (snap) => setExpenses(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (snap) => {
+            if (!snap.empty) setExpenses(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
+          (err) => console.warn(err)
         );
         const unsubExpensePayments = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "expensePayments"),
           (snap) => setExpensePayments(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (err) => console.warn(err)
         );
         const unsubIncomes = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "extraIncomes"),
           (snap) => setExtraIncomes(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (err) => console.warn(err)
         );
         const unsubGoals = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "fundGoals"),
-          (snap) => setGoals(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (snap) => {
+            if (!snap.empty) setGoals(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
+          (err) => console.warn(err)
         );
         const unsubContribs = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "fundContributions"),
           (snap) => setContributions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (err) => console.warn(err)
         );
         const unsubDebits = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "fundDebits"),
           (snap) => setDebits(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (err) => console.warn(err)
         );
         const unsubLoans = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "loans"),
           (snap) => setLoans(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (err) => console.warn(err)
         );
         const unsubTasks = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "tasks"),
           (snap) => setTasks(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (err) => console.warn(err)
         );
         const unsubTrip = sdk.onSnapshot(
           sdk.collection(db, ...basePublicPath, "tripItems"),
-          (snap) => setTripItems(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-          (err) => console.error(err)
+          (snap) => {
+            if (!snap.empty) setTripItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          },
+          (err) => console.warn(err)
         );
 
         return () => {
@@ -706,7 +730,7 @@
           unsubTasks();
           unsubTrip();
         };
-      }, [user, fb, basePublicPath]);
+      }, [authReady, fb, basePublicPath]);
 
       const handleSelectProfile = (key) => {
         setActiveProfileKey(key);
@@ -714,66 +738,66 @@
       };
 
       const handleRestoreBase = async () => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          const expSnap = await sdk.getDocs(sdk.collection(db, ...basePublicPath, "expenses"));
-          for (const d of expSnap.docs) {
-            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "expenses", d.id));
+        setExpenses(INITIAL_EXPENSES.map((e, i) => ({ id: `restored_${i}`, ...e })));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            const expSnap = await sdk.getDocs(sdk.collection(db, ...basePublicPath, "expenses"));
+            for (const d of expSnap.docs) {
+              await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "expenses", d.id));
+            }
+            for (const item of INITIAL_EXPENSES) {
+              await sdk.addDoc(sdk.collection(db, ...basePublicPath, "expenses"), item);
+            }
+          } catch (err) {
+            console.warn(err);
           }
-          for (const item of INITIAL_EXPENSES) {
-            await sdk.addDoc(sdk.collection(db, ...basePublicPath, "expenses"), item);
-          }
-          showToast("🔄 Responsabilidades base restauradas");
-        } catch (err) {
-          console.error(err);
         }
+        showToast("🔄 Responsabilidades base restauradas");
       };
 
-      // Pantalla principal de selección de perfil
       if (!activeProfileKey) {
         return (
-          <div className="min-h-screen relative flex flex-col items-center justify-center p-5">
+          <div className="min-h-screen relative flex flex-col items-center justify-center p-5 overflow-hidden">
             <PetsCornerBackdrop />
-            <div className="relative z-10 max-w-md w-full bg-white/90 backdrop-blur-md rounded-[2rem] border border-amber-200/80 p-7 sm:p-9 shadow-xl shadow-amber-900/10 text-center space-y-6">
-              <div className="space-y-2">
-            <div className="text-4xl sm:text-5xl tracking-tight select-none animate-float">
-              🏡
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-              La Conejera Family Finance
-            </h1>
-            <p className="text-sm text-stone-500 font-medium">
-              Aquí está todo en un solo lugar
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-sm rounded-[2rem] border border-amber-200/80 p-7 sm:p-9 shadow-xl text-center space-y-6">
+              <div className="space-y-2">
+                <div className="text-5xl tracking-tight select-none">🏡</div>
+                <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
+                  La Conejera Family Finance
+                </h1>
+                <p className="text-sm text-stone-600 font-medium">
+                  Aquí está todo en un solo lugar
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <button
                   type="button"
                   onClick={() => handleSelectProfile("aleja")}
-                  className="group p-5 rounded-3xl bg-gradient-to-br from-rose-400 via-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/20 hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
+                  className="group p-5 rounded-3xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
                 >
-                  <span className="text-4xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner">
+                  <span className="text-4xl bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center">
                     👩🏻
                   </span>
                   <div className="font-extrabold text-lg">Aleja</div>
                   <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">
-                    Entrar a mi espacio
+                    Ingresar a tu perfil
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleSelectProfile("migue")}
-                  className="group p-5 rounded-3xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-blue-700 text-white shadow-md shadow-indigo-500/20 hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
+                  className="group p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
                 >
-                  <span className="text-4xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner">
+                  <span className="text-4xl bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center">
                     🧔🏻‍♂️
                   </span>
                   <div className="font-extrabold text-lg">Migue</div>
                   <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">
-                    Entrar a mi espacio
+                    Ingresar a tu perfil
                   </span>
                 </button>
               </div>
@@ -898,6 +922,10 @@
                 extraIncomes={myIncomes}
                 fb={fb}
                 user={user}
+                persistAddDoc={persistAddDoc}
+                setExtraIncomes={setExtraIncomes}
+                setExpenses={setExpenses}
+                setExpensePayments={setExpensePayments}
                 basePublicPath={basePublicPath}
                 actorLabel={actorLabel}
                 showToast={showToast}
@@ -912,6 +940,10 @@
                 debits={debits}
                 fb={fb}
                 user={user}
+                persistAddDoc={persistAddDoc}
+                setGoals={setGoals}
+                setContributions={setContributions}
+                setDebits={setDebits}
                 basePublicPath={basePublicPath}
                 actorLabel={actorLabel}
                 showToast={showToast}
@@ -923,6 +955,8 @@
                 loans={loans}
                 fb={fb}
                 user={user}
+                persistAddDoc={persistAddDoc}
+                setLoans={setLoans}
                 basePublicPath={basePublicPath}
                 showToast={showToast}
               />
@@ -933,6 +967,8 @@
                 tasks={tasks}
                 fb={fb}
                 user={user}
+                persistAddDoc={persistAddDoc}
+                setTasks={setTasks}
                 basePublicPath={basePublicPath}
                 actorLabel={actorLabel}
                 showToast={showToast}
@@ -944,6 +980,8 @@
                 items={tripItems}
                 fb={fb}
                 user={user}
+                persistAddDoc={persistAddDoc}
+                setTripItems={setTripItems}
                 basePublicPath={basePublicPath}
                 showToast={showToast}
               />
@@ -963,9 +1001,6 @@
       );
     }
 
-    // ============================================================================
-    // PESTAÑA 1: FINANZAS ALEJA / FINANZAS MIGUE
-    // ============================================================================
     function PersonFinancesTab({
       owner,
       expenses,
@@ -974,6 +1009,10 @@
       extraIncomes,
       fb,
       user,
+      persistAddDoc,
+      setExtraIncomes,
+      setExpenses,
+      setExpensePayments,
       basePublicPath,
       actorLabel,
       showToast,
@@ -1096,136 +1135,154 @@
       }, [expenses, ingresoTotalQ15, ingresoTotalQ30, totalQ15, totalQ30]);
 
       const handleTogglePaid = async (item) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          const nextPaid = !item.paid;
-          const paymentDocId = `${periodKey}_${item.id}`;
-          await sdk.setDoc(
-            sdk.doc(db, ...basePublicPath, "expensePayments", paymentDocId),
-            {
-              expenseId: item.id,
-              owner,
-              year: Number(selectedYear),
-              month: selectedMonth,
-              periodKey,
-              paid: nextPaid,
-              paidDate: nextPaid ? new Date().toLocaleDateString("es-CO") : null,
-              paidBy: nextPaid ? actorLabel : null
-            },
-            { merge: true }
-          );
-          showToast(
-            nextPaid
-              ? `✅ Pagado en ${selectedMonth} ${selectedYear}: ${item.name}`
-              : `↩️ Pendiente en ${selectedMonth} ${selectedYear}: ${item.name}`
-          );
-        } catch (err) {
-          console.error(err);
+        const nextPaid = !item.paid;
+        const paymentDocId = `${periodKey}_${item.id}`;
+        const paymentData = {
+          id: paymentDocId,
+          expenseId: item.id,
+          owner,
+          year: Number(selectedYear),
+          month: selectedMonth,
+          periodKey,
+          paid: nextPaid,
+          paidDate: nextPaid ? new Date().toLocaleDateString("es-CO") : null,
+          paidBy: nextPaid ? actorLabel : null
+        };
+
+        setExpensePayments((prev) => {
+          const exists = prev.some((p) => p.id === paymentDocId);
+          return exists
+            ? prev.map((p) => (p.id === paymentDocId ? paymentData : p))
+            : [...prev, paymentData];
+        });
+
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.setDoc(
+              sdk.doc(db, ...basePublicPath, "expensePayments", paymentDocId),
+              paymentData,
+              { merge: true }
+            );
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast(
+          nextPaid
+            ? `✅ Pagado en ${selectedMonth} ${selectedYear}: ${item.name}`
+            : `↩️ Pendiente en ${selectedMonth} ${selectedYear}: ${item.name}`
+        );
       };
 
       const handleAddIncome = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !incAmount) return;
-        const { sdk, db } = fb;
+        const numericAmount = Number(incAmount);
+        if (!numericAmount || numericAmount <= 0) {
+          showToast("⚠️ Ingresa un monto válido mayor a 0");
+          return;
+        }
         const catLabel = INCOME_CATEGORIES[incCategory]?.label || "Salario";
         const label = incNote.trim() ? `${catLabel} - ${incNote.trim()}` : catLabel;
 
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "extraIncomes"), {
-            owner,
-            category: incCategory,
-            name: label,
-            year: Number(incYear),
-            month: incMonth,
-            day: Number(incDay),
-            amount: Number(incAmount)
-          });
-          setIncNote("");
-          setIncAmount("");
-          setSelectedYear(Number(incYear));
-          setSelectedMonth(incMonth);
-          showToast(`💵 ${catLabel} guardado en ${incMonth} ${incYear} (Q${incDay})`);
-        } catch (err) {
-          console.error(err);
-        }
+        await persistAddDoc("extraIncomes", {
+          owner,
+          category: incCategory,
+          name: label,
+          year: Number(incYear),
+          month: incMonth,
+          day: Number(incDay),
+          amount: numericAmount
+        });
+
+        setIncNote("");
+        setIncAmount("");
+        setSelectedYear(Number(incYear));
+        setSelectedMonth(incMonth);
+        showToast(`💵 ${catLabel} sumado en ${incMonth} ${incYear} (Q${incDay})`);
       };
 
       const handleDeleteIncome = async (item) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "extraIncomes", item.id));
-          showToast("🗑️ Ingreso eliminado");
-        } catch (err) {
-          console.error(err);
+        setExtraIncomes((prev) => prev.filter((i) => i.id !== item.id));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "extraIncomes", item.id));
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast("🗑️ Ingreso eliminado");
       };
 
       const handleAddExpense = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !newName.trim() || !newAmount) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "expenses"), {
-            owner,
-            name: newName.trim(),
-            category: newCategory,
-            day: Number(newDay),
-            amount: Number(newAmount),
-            paid: false
-          });
-          setNewName("");
-          setNewAmount("");
-          showToast("➕ Gasto agregado");
-        } catch (err) {
-          console.error(err);
-        }
+        const numericAmount = Number(newAmount);
+        if (!newName.trim() || !numericAmount || numericAmount <= 0) return;
+
+        await persistAddDoc("expenses", {
+          owner,
+          name: newName.trim(),
+          category: newCategory,
+          day: Number(newDay),
+          amount: numericAmount,
+          paid: false
+        });
+
+        setNewName("");
+        setNewAmount("");
+        showToast("➕ Gasto agregado");
       };
 
       const handleDeleteExpense = async (item) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "expenses", item.id));
-          showToast("🗑️ Gasto eliminado");
-        } catch (err) {
-          console.error(err);
+        setExpenses((prev) => prev.filter((ex) => ex.id !== item.id));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "expenses", item.id));
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast("🗑️ Gasto eliminado");
       };
 
       const handleResetQuincena = async (day) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
         const targetItems = expensesForPeriod.filter((e) => Number(e.day) === Number(day) && e.paid);
-        try {
-          for (const item of targetItems) {
-            const paymentDocId = `${periodKey}_${item.id}`;
-            await sdk.setDoc(
-              sdk.doc(db, ...basePublicPath, "expensePayments", paymentDocId),
-              {
-                expenseId: item.id,
-                owner,
-                year: Number(selectedYear),
-                month: selectedMonth,
-                periodKey,
-                paid: false,
-                paidDate: null,
-                paidBy: null
-              },
-              { merge: true }
-            );
+        for (const item of targetItems) {
+          const paymentDocId = `${periodKey}_${item.id}`;
+          setExpensePayments((prev) =>
+            prev.map((p) =>
+              p.id === paymentDocId ? { ...p, paid: false, paidDate: null, paidBy: null } : p
+            )
+          );
+          if (fb && user) {
+            try {
+              const { sdk, db } = fb;
+              await sdk.setDoc(
+                sdk.doc(db, ...basePublicPath, "expensePayments", paymentDocId),
+                {
+                  expenseId: item.id,
+                  owner,
+                  year: Number(selectedYear),
+                  month: selectedMonth,
+                  periodKey,
+                  paid: false,
+                  paidDate: null,
+                  paidBy: null
+                },
+                { merge: true }
+              );
+            } catch (err) {
+              console.warn(err);
+            }
           }
-          showToast(`🔄 Quincena del ${day} (${selectedMonth} ${selectedYear}) reiniciada`);
-        } catch (err) {
-          console.error(err);
         }
+        showToast(`🔄 Quincena del ${day} (${selectedMonth} ${selectedYear}) reiniciada`);
       };
 
       return (
         <div className="space-y-6">
-          {/* Encabezado + Selector Histórico Mes/Año */}
           <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
             <div className="flex items-center gap-3.5">
               <div
@@ -1276,7 +1333,6 @@
             </div>
           </div>
 
-          {/* Tarjetas Quincena 15 y 30 */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <QuincenaWalletCard
               title="Quincena del 15"
@@ -1302,7 +1358,6 @@
             />
           </div>
 
-          {/* Registrar Ingreso en Quincena (Desplegable) */}
           <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
             <button
               type="button"
@@ -1436,7 +1491,6 @@
             )}
           </div>
 
-          {/* Gastos del 15 y Gastos del 30 */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <QuincenaDropdownSection
               title="Gastos del 15"
@@ -1456,7 +1510,6 @@
             />
           </div>
 
-          {/* Agregar Nuevo Gasto (Desplegable) */}
           <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
             <button
               type="button"
@@ -1528,7 +1581,6 @@
             )}
           </div>
 
-          {/* Aporte Compartido a la Casa (Aleja vs Migue) */}
           <section className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
@@ -1584,7 +1636,6 @@
             </div>
           </section>
 
-          {/* Análisis de Gastos y Dinero Libre */}
           <section className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1746,36 +1797,36 @@
     }
 
     function QuincenaDropdownSection({ title, day, items, isAleja, onToggle, onDelete }) {
-  const [expanded, setExpanded] = useState(true);
-  const paidCount = items.filter((i) => i.paid).length;
+      const [expanded, setExpanded] = useState(true);
+      const paidCount = items.filter((i) => i.paid).length;
 
-  return (
-    <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
-      <button
-        type="button"
-        onClick={() => setExpanded(!expanded)}
-        className="w-full px-5 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
-      >
-        <div className="flex items-center gap-3">
-          <span
-            className={`w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center text-white ${
-              isAleja ? "bg-rose-500" : "bg-indigo-600"
-            }`}
+      return (
+        <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="w-full px-5 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
           >
-            {day}
-          </span>
-          <div className="text-left">
-            <h3 className="font-bold text-sm sm:text-base text-stone-900">{title}</h3>
-            <p className="text-xs text-stone-500">
-              {paidCount} de {items.length} pagados
-            </p>
-          </div>
-        </div>
-        <Icon name={expanded ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500" />
-      </button>
+            <div className="flex items-center gap-3">
+              <span
+                className={`w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center text-white ${
+                  isAleja ? "bg-rose-500" : "bg-indigo-600"
+                }`}
+              >
+                {day}
+              </span>
+              <div className="text-left">
+                <h3 className="font-bold text-sm sm:text-base text-stone-900">{title}</h3>
+                <p className="text-xs text-stone-500">
+                  {paidCount} de {items.length} pagados
+                </p>
+              </div>
+            </div>
+            <Icon name={expanded ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500" />
+          </button>
 
-      {expanded && (
-        <div className="divide-y divide-stone-100 max-h-[460px] overflow-y-auto">
+          {expanded && (
+            <div className="divide-y divide-stone-100 max-h-[460px] overflow-y-auto">
               {items.length === 0 ? (
                 <div className="p-6 text-center text-xs text-stone-400">
                   No hay responsabilidades registradas para el día {day}.
@@ -1848,15 +1899,16 @@
       );
     }
 
-    // ============================================================================
-    // PESTAÑA 2: FONDO FAMILIAR
-    // ============================================================================
     function FamilyFundTab({
       goals,
       contributions,
       debits,
       fb,
       user,
+      persistAddDoc,
+      setGoals,
+      setContributions,
+      setDebits,
       basePublicPath,
       actorLabel,
       showToast
@@ -1934,36 +1986,35 @@
 
       const handleAddGoal = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !goalName.trim() || !totalGoal) return;
-        const { sdk, db } = fb;
         const tot = Number(totalGoal) || 0;
+        if (!goalName.trim() || tot <= 0) {
+          showToast("⚠️ Escribe el nombre y el total de la meta");
+          return;
+        }
         const aTot = alejaTotalGoal !== "" ? Number(alejaTotalGoal) : Math.round(tot / 2);
         const mTot = migueTotalGoal !== "" ? Number(migueTotalGoal) : Math.max(0, tot - aTot);
         const mCount = Math.max(1, Number(monthsCount) || 1);
 
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "fundGoals"), {
-            name: goalName.trim(),
-            targetMonth,
-            total: tot,
-            alejaTotal: aTot,
-            migueTotal: mTot,
-            monthsCount: mCount,
-            alejaMonthly: Math.round(aTot / mCount),
-            migueMonthly: Math.round(mTot / mCount),
-            savedAmount: 0,
-            notes: notes.trim()
-          });
-          setGoalName("");
-          setTotalGoal("");
-          setAlejaTotalGoal("");
-          setMigueTotalGoal("");
-          setMonthsCount("4");
-          setNotes("");
-          showToast("🎯 Meta agregada al Fondo Familiar");
-        } catch (err) {
-          console.error(err);
-        }
+        await persistAddDoc("fundGoals", {
+          name: goalName.trim(),
+          targetMonth,
+          total: tot,
+          alejaTotal: aTot,
+          migueTotal: mTot,
+          monthsCount: mCount,
+          alejaMonthly: Math.round(aTot / mCount),
+          migueMonthly: Math.round(mTot / mCount),
+          savedAmount: 0,
+          notes: notes.trim()
+        });
+
+        setGoalName("");
+        setTotalGoal("");
+        setAlejaTotalGoal("");
+        setMigueTotalGoal("");
+        setMonthsCount("4");
+        setNotes("");
+        showToast("🎯 Meta agregada al Fondo Familiar");
       };
 
       const startEditGoal = (goal) => {
@@ -1982,92 +2033,114 @@
 
       const handleSaveEditGoal = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !editingGoalId || !editForm.name.trim()) return;
-        const { sdk, db } = fb;
+        if (!editingGoalId || !editForm.name.trim()) return;
         const tot = Number(editForm.total) || 0;
         const aTot = Number(editForm.alejaTotal) || 0;
         const mTot = Number(editForm.migueTotal) || 0;
         const mCount = Math.max(1, Number(editForm.monthsCount) || 1);
 
-        try {
-          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "fundGoals", editingGoalId), {
-            name: editForm.name.trim(),
-            targetMonth: editForm.targetMonth,
-            total: tot,
-            alejaTotal: aTot,
-            migueTotal: mTot,
-            monthsCount: mCount,
-            alejaMonthly: Math.round(aTot / mCount),
-            migueMonthly: Math.round(mTot / mCount),
-            notes: editForm.notes.trim()
-          });
-          setEditingGoalId(null);
-          showToast("✏️ Meta actualizada");
-        } catch (err) {
-          console.error(err);
+        const updatedFields = {
+          name: editForm.name.trim(),
+          targetMonth: editForm.targetMonth,
+          total: tot,
+          alejaTotal: aTot,
+          migueTotal: mTot,
+          monthsCount: mCount,
+          alejaMonthly: Math.round(aTot / mCount),
+          migueMonthly: Math.round(mTot / mCount),
+          notes: editForm.notes.trim()
+        };
+
+        setGoals((prev) =>
+          prev.map((g) => (g.id === editingGoalId ? { ...g, ...updatedFields } : g))
+        );
+
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.updateDoc(
+              sdk.doc(db, ...basePublicPath, "fundGoals", editingGoalId),
+              updatedFields
+            );
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        setEditingGoalId(null);
+        showToast("✏️ Meta actualizada");
       };
 
       const handleDeleteGoal = async (goal) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "fundGoals", goal.id));
-          showToast("🗑️ Meta eliminada");
-        } catch (err) {
-          console.error(err);
+        setGoals((prev) => prev.filter((g) => g.id !== goal.id));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "fundGoals", goal.id));
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast("🗑️ Meta eliminada");
       };
 
       const handleToggleQuincenaContrib = async (ownerKey, day, defaultAmount) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
         const docKey = `${trackingYear}_${trackingMonth}_${ownerKey}_${day}`;
         const existing = contributions.find((c) => c.id === docKey);
         const nextPaid = existing ? !existing.paid : true;
         const amountToSave = existing && existing.amount ? Number(existing.amount) : defaultAmount;
 
-        try {
-          await sdk.setDoc(
-            sdk.doc(db, ...basePublicPath, "fundContributions", docKey),
-            {
-              year: Number(trackingYear),
-              month: trackingMonth,
-              owner: ownerKey,
-              day: Number(day),
-              amount: amountToSave,
-              paid: nextPaid,
-              paidDate: nextPaid ? new Date().toLocaleDateString("es-CO") : null
-            },
-            { merge: true }
-          );
-          showToast(
-            nextPaid
-              ? `✅ Aporte Q${day} (${trackingMonth} ${trackingYear}) sumado al fondo`
-              : `↩️ Aporte Q${day} desmarcado`
-          );
-        } catch (err) {
-          console.error(err);
+        const contribData = {
+          id: docKey,
+          year: Number(trackingYear),
+          month: trackingMonth,
+          owner: ownerKey,
+          day: Number(day),
+          amount: amountToSave,
+          paid: nextPaid,
+          paidDate: nextPaid ? new Date().toLocaleDateString("es-CO") : null
+        };
+
+        setContributions((prev) => {
+          const exists = prev.some((c) => c.id === docKey);
+          return exists
+            ? prev.map((c) => (c.id === docKey ? contribData : c))
+            : [...prev, contribData];
+        });
+
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.setDoc(
+              sdk.doc(db, ...basePublicPath, "fundContributions", docKey),
+              contribData,
+              { merge: true }
+            );
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast(
+          nextPaid
+            ? `✅ Aporte Q${day} (${trackingMonth} ${trackingYear}) sumado al fondo`
+            : `↩️ Aporte Q${day} desmarcado`
+        );
       };
 
       const handleAddDebit = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !debitConcept.trim() || !debitAmount) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "fundDebits"), {
-            concept: debitConcept.trim(),
-            amount: Number(debitAmount),
-            by: actorLabel,
-            date: new Date().toLocaleDateString("es-CO")
-          });
-          setDebitConcept("");
-          setDebitAmount("");
-          showToast("📤 Débito registrado");
-        } catch (err) {
-          console.error(err);
-        }
+        const numericAmount = Number(debitAmount);
+        if (!debitConcept.trim() || !numericAmount || numericAmount <= 0) return;
+
+        await persistAddDoc("fundDebits", {
+          concept: debitConcept.trim(),
+          amount: numericAmount,
+          by: actorLabel,
+          date: new Date().toLocaleDateString("es-CO")
+        });
+
+        setDebitConcept("");
+        setDebitAmount("");
+        showToast("📤 Débito registrado");
       };
 
       const renderQuincenaCheckbox = (ownerKey, day, defaultAmount) => {
@@ -2109,7 +2182,6 @@
 
       return (
         <div className="space-y-6">
-          {/* KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white rounded-2xl border border-stone-200 p-5">
               <div className="text-xs font-semibold text-stone-500">Total Ahorrado Acumulado</div>
@@ -2128,7 +2200,6 @@
             </div>
           </div>
 
-          {/* Metas Anuales ordenadas Enero a Diciembre */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {sortedGoals.map((g) => {
               const isEditing = editingGoalId === g.id;
@@ -2279,7 +2350,6 @@
             })}
           </div>
 
-          {/* Seguimiento de Cuota Mensual por Quincena */}
           <section className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -2353,7 +2423,6 @@
             </div>
           </section>
 
-          {/* Formularios: Nueva Meta y Débitos */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <form onSubmit={handleAddGoal} className="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
               <h3 className="font-bold text-sm text-stone-900">Nueva Meta del Fondo Familiar</h3>
@@ -2496,10 +2565,7 @@
       );
     }
 
-    // ============================================================================
-    // PESTAÑA 3: PRÉSTAMOS Y CUENTAS CLARAS
-    // ============================================================================
-    function LoansTab({ loans, fb, user, basePublicPath, showToast }) {
+    function LoansTab({ loans, fb, user, persistAddDoc, setLoans, basePublicPath, showToast }) {
       const [concept, setConcept] = useState("");
       const [amount, setAmount] = useState("");
       const [lender, setLender] = useState("aleja");
@@ -2520,53 +2586,55 @@
 
       const handleAddLoan = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !concept.trim() || !amount) return;
-        const { sdk, db } = fb;
         const total = Number(amount);
+        if (!concept.trim() || !total || total <= 0) return;
         const owedAmount = mode === "50" ? Math.round(total / 2) : total;
 
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "loans"), {
-            concept: concept.trim(),
-            totalAmount: total,
-            owedAmount,
-            paidAmount: 0,
-            lender,
-            mode,
-            settled: false,
-            createdAt: new Date().toLocaleDateString("es-CO")
-          });
-          setConcept("");
-          setAmount("");
-          showToast("💸 Movimiento registrado en Préstamos");
-        } catch (err) {
-          console.error(err);
-        }
+        await persistAddDoc("loans", {
+          concept: concept.trim(),
+          totalAmount: total,
+          owedAmount,
+          paidAmount: 0,
+          lender,
+          mode,
+          settled: false,
+          createdAt: new Date().toLocaleDateString("es-CO")
+        });
+
+        setConcept("");
+        setAmount("");
+        showToast("💸 Movimiento registrado en Préstamos");
       };
 
       const handleSettleLoan = async (loan) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "loans", loan.id), {
-            paidAmount: loan.owedAmount,
-            settled: true
-          });
-          showToast("✅ Deuda saldada");
-        } catch (err) {
-          console.error(err);
+        setLoans((prev) =>
+          prev.map((l) => (l.id === loan.id ? { ...l, paidAmount: loan.owedAmount, settled: true } : l))
+        );
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "loans", loan.id), {
+              paidAmount: loan.owedAmount,
+              settled: true
+            });
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast("✅ Deuda saldada");
       };
 
       const handleDeleteLoan = async (loan) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "loans", loan.id));
-          showToast("🗑️ Registro eliminado");
-        } catch (err) {
-          console.error(err);
+        setLoans((prev) => prev.filter((l) => l.id !== loan.id));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "loans", loan.id));
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast("🗑️ Registro eliminado");
       };
 
       return (
@@ -2708,10 +2776,7 @@
       );
     }
 
-    // ============================================================================
-    // PESTAÑA 4: TAREAS PENDIENTES ENTRE PAREJA
-    // ============================================================================
-    function TasksTab({ tasks, fb, user, basePublicPath, actorLabel, showToast }) {
+    function TasksTab({ tasks, fb, user, persistAddDoc, setTasks, basePublicPath, actorLabel, showToast }) {
       const [title, setTitle] = useState("");
       const [assignee, setAssignee] = useState("migue");
       const [priority, setPriority] = useState("Media");
@@ -2719,42 +2784,44 @@
 
       const handleAddTask = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !title.trim()) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tasks"), {
-            title: title.trim(),
-            assignee,
-            priority,
-            dueDate,
-            createdBy: actorLabel,
-            done: false
-          });
-          setTitle("");
-          setDueDate("");
-          showToast("📌 Tarea asignada");
-        } catch (err) {
-          console.error(err);
-        }
+        if (!title.trim()) return;
+
+        await persistAddDoc("tasks", {
+          title: title.trim(),
+          assignee,
+          priority,
+          dueDate,
+          createdBy: actorLabel,
+          done: false
+        });
+
+        setTitle("");
+        setDueDate("");
+        showToast("📌 Tarea asignada");
       };
 
       const handleToggleTask = async (task) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "tasks", task.id), { done: !task.done });
-        } catch (err) {
-          console.error(err);
+        const nextDone = !task.done;
+        setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t)));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "tasks", task.id), { done: nextDone });
+          } catch (err) {
+            console.warn(err);
+          }
         }
       };
 
       const handleDeleteTask = async (task) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tasks", task.id));
-        } catch (err) {
-          console.error(err);
+        setTasks((prev) => prev.filter((t) => t.id !== task.id));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tasks", task.id));
+          } catch (err) {
+            console.warn(err);
+          }
         }
       };
 
@@ -2880,10 +2947,7 @@
       );
     }
 
-    // ============================================================================
-    // PESTAÑA 5: PRÓXIMO PROYECTO
-    // ============================================================================
-    function NextProjectTab({ items, fb, user, basePublicPath, showToast }) {
+    function NextProjectTab({ items, fb, user, persistAddDoc, setTripItems, basePublicPath, showToast }) {
       const [customProjects, setCustomProjects] = useState([]);
       const [selectedProject, setSelectedProject] = useState("");
       const [newProjectName, setNewProjectName] = useState("");
@@ -2932,72 +2996,82 @@
 
       const handleAddItem = async (e) => {
         e.preventDefault();
-        if (!user || !fb || !selectedProject || !concept.trim() || !estimated) return;
-        const { sdk, db } = fb;
+        const estNum = Number(estimated);
+        if (!selectedProject || !concept.trim() || !estNum || estNum <= 0) return;
         const finalCategory =
           category === "Otro" && customCategory.trim() ? customCategory.trim() : category;
 
-        try {
-          await sdk.addDoc(sdk.collection(db, ...basePublicPath, "tripItems"), {
-            projectName: selectedProject,
-            category: finalCategory,
-            concept: concept.trim(),
-            estimated: Number(estimated),
-            paidAmount: 0,
-            status: "Pendiente"
-          });
-          setConcept("");
-          setEstimated("");
-          setCustomCategory("");
-          showToast("➕ Costo agregado al proyecto");
-        } catch (err) {
-          console.error(err);
-        }
+        await persistAddDoc("tripItems", {
+          projectName: selectedProject,
+          category: finalCategory,
+          concept: concept.trim(),
+          estimated: estNum,
+          paidAmount: 0,
+          status: "Pendiente"
+        });
+
+        setConcept("");
+        setEstimated("");
+        setCustomCategory("");
+        showToast("➕ Costo agregado al proyecto");
       };
 
       const handleTogglePaid = async (item) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
         const isCurrentlyPaid = item.status === "Pagado";
         const nextStatus = isCurrentlyPaid ? "Pendiente" : "Pagado";
         const nextPaidAmount = isCurrentlyPaid ? 0 : Number(item.estimated || 0);
 
-        try {
-          await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id), {
-            paidAmount: nextPaidAmount,
-            status: nextStatus
-          });
-          showToast(nextStatus === "Pagado" ? "✅ Marcado como pagado" : "↩️ Marcado como pendiente");
-        } catch (err) {
-          console.error(err);
+        setTripItems((prev) =>
+          prev.map((i) =>
+            i.id === item.id ? { ...i, status: nextStatus, paidAmount: nextPaidAmount } : i
+          )
+        );
+
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.updateDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id), {
+              paidAmount: nextPaidAmount,
+              status: nextStatus
+            });
+          } catch (err) {
+            console.warn(err);
+          }
         }
+        showToast(nextStatus === "Pagado" ? "✅ Marcado como pagado" : "↩️ Marcado como pendiente");
       };
 
       const handleDelete = async (item) => {
-        if (!user || !fb) return;
-        const { sdk, db } = fb;
-        try {
-          await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id));
-        } catch (err) {
-          console.error(err);
+        setTripItems((prev) => prev.filter((i) => i.id !== item.id));
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id));
+          } catch (err) {
+            console.warn(err);
+          }
         }
       };
 
       const handleDeleteProject = async () => {
-        if (!user || !fb || !selectedProject) return;
-        const { sdk, db } = fb;
+        if (!selectedProject) return;
         const projectToDelete = selectedProject;
-        try {
-          const matchingItems = items.filter((i) => (i.projectName || "").trim() === projectToDelete);
-          for (const item of matchingItems) {
-            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id));
+        setTripItems((prev) => prev.filter((i) => (i.projectName || "").trim() !== projectToDelete));
+        setCustomProjects((prev) => prev.filter((p) => p !== projectToDelete));
+        setSelectedProject("");
+
+        if (fb && user) {
+          try {
+            const { sdk, db } = fb;
+            const matchingItems = items.filter((i) => (i.projectName || "").trim() === projectToDelete);
+            for (const item of matchingItems) {
+              await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id));
+            }
+          } catch (err) {
+            console.warn(err);
           }
-          setCustomProjects((prev) => prev.filter((p) => p !== projectToDelete));
-          setSelectedProject("");
-          showToast(`🗑️ Proyecto "${projectToDelete}" eliminado`);
-        } catch (err) {
-          console.error(err);
         }
+        showToast(`🗑️ Proyecto "${projectToDelete}" eliminado`);
       };
 
       return (
@@ -3240,9 +3314,6 @@
       );
     }
 
-    // ============================================================================
-    // MODAL DE RECORDATORIOS POR WHATSAPP
-    // ============================================================================
     function WhatsAppModal({ expenses, expensePayments, loans, tasks, onClose }) {
       const [scope, setScope] = useState("both");
       const [quincenaFilter, setQuincenaFilter] = useState(15);
