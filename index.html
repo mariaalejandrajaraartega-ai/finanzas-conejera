@@ -3,13 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Conejera Finanzas 🐰❤️🐰</title>
+  <meta name="theme-color" content="#F8EBDD" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="La Conejera" />
+  <title>La Conejera Family Finance 🏡</title>
+  <!-- Miniatura de casita y conejo para pantalla de inicio (Android / iOS / Navegador) -->
+  <link
+    id="apple-touch-icon"
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23F8EBDD'/%3E%3Cpath d='M32 88 L90 36 L148 88 V144 H32 Z' fill='%23E7B894' stroke='%239C6644' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M24 90 L90 30 L156 90' fill='none' stroke='%23C86D51' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='78' cy='116' rx='7' ry='18' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Cellipse cx='102' cy='116' rx='7' ry='18' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Ccircle cx='90' cy='134' r='17' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Ccircle cx='84' cy='132' r='2.3' fill='%234A3528'/%3E%3Ccircle cx='96' cy='132' r='2.3' fill='%234A3528'/%3E%3Ccircle cx='90' cy='137' r='2.5' fill='%23E88D88'/%3E%3C/svg%3E"
+  />
+  <link
+    id="favicon-icon"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23F8EBDD'/%3E%3Cpath d='M32 88 L90 36 L148 88 V144 H32 Z' fill='%23E7B894' stroke='%239C6644' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M24 90 L90 30 L156 90' fill='none' stroke='%23C86D51' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='78' cy='116' rx='7' ry='18' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Cellipse cx='102' cy='116' rx='7' ry='18' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Ccircle cx='90' cy='134' r='17' fill='%23FFFDF9' stroke='%239C6644' stroke-width='3'/%3E%3Ccircle cx='84' cy='132' r='2.3' fill='%234A3528'/%3E%3Ccircle cx='96' cy='132' r='2.3' fill='%234A3528'/%3E%3Ccircle cx='90' cy='137' r='2.5' fill='%23E88D88'/%3E%3C/svg%3E"
+  />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter -->
+  <!-- Fuentes cálidas y amigables: Plus Jakarta Sans & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- React & ReactDOM -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -17,11 +34,27 @@
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8EBDD;
+      background-image:
+        radial-gradient(circle at 0% 0%, rgba(235, 198, 178, 0.45) 0%, transparent 28%),
+        radial-gradient(circle at 100% 0%, rgba(242, 209, 179, 0.45) 0%, transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(238, 202, 182, 0.35) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+    h1, h2, h3, .font-cozy {
+      font-family: 'Nunito', sans-serif;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSoft 3.6s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="bg-stone-50 text-stone-900 antialiased">
+<body class="text-stone-800 antialiased selection:bg-rose-200 selection:text-rose-900">
   <div id="root"></div>
 
   <!-- Firebase SDK (Modular v11.6.1) expuesto en window.FirebaseSDK -->
@@ -63,23 +96,121 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    // ============================================================================
-    // CONFIGURACIÓN DE FIREBASE (CONECTADA A TU PROYECTO)
-    // ============================================================================
+    const appId = typeof window.__app_id !== "undefined" ? window.__app_id : "la-conejera-finanzas";
     const firebaseConfig =
-      typeof __firebase_config !== "undefined"
-        ? JSON.parse(__firebase_config)
+      typeof window.__firebase_config !== "undefined"
+        ? typeof window.__firebase_config === "string"
+          ? JSON.parse(window.__firebase_config)
+          : window.__firebase_config
         : {
-            apiKey: "AIzaSyCm2pI2jnrX3EhQZ2uPuNS4pAoDXp2dtIE",
-            authDomain: "la-conejera-finanzas.firebaseapp.com",
-            projectId: "la-conejera-finanzas",
-            storageBucket: "la-conejera-finanzas.firebasestorage.app",
-            messagingSenderId: "1079741343358",
-            appId: "1:1079741343358:web:fb07de739dcb0a9a755a2f",
-            measurementId: "G-ZP6XV27Y5L"
+            apiKey: "demo-key",
+            authDomain: "demo.firebaseapp.com",
+            projectId: "demo-project"
           };
 
-    const appId = typeof __app_id !== "undefined" ? __app_id : "la-conejera-finanzas";
+    // ============================================================================
+    // FONDO LIMPIO SIN MASCOTAS + GENERADOR DE MINIATURA PNG PARA PANTALLA DE INICIO
+    // ============================================================================
+    function PetsCornerBackdrop() {
+      useEffect(() => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          // Fondo cálido crema
+          ctx.fillStyle = "#F8EBDD";
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 512, 512, 110);
+          ctx.fill();
+
+          // Casita acogedora
+          ctx.fillStyle = "#E7B894";
+          ctx.strokeStyle = "#9C6644";
+          ctx.lineWidth = 14;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(96, 250);
+          ctx.lineTo(256, 105);
+          ctx.lineTo(416, 250);
+          ctx.lineTo(416, 408);
+          ctx.lineTo(96, 408);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Techo terracota
+          ctx.strokeStyle = "#C86D51";
+          ctx.lineWidth = 24;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(72, 256);
+          ctx.lineTo(256, 86);
+          ctx.lineTo(440, 256);
+          ctx.stroke();
+
+          // Orejas de conejo
+          ctx.fillStyle = "#FFFDF9";
+          ctx.strokeStyle = "#9C6644";
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.ellipse(222, 276, 18, 52, -0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.ellipse(290, 276, 18, 52, 0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Interior rosado de las orejas
+          ctx.fillStyle = "#F4B6AE";
+          ctx.beginPath();
+          ctx.ellipse(222, 278, 8, 32, -0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(290, 278, 8, 32, 0.06, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Carita del conejo
+          ctx.fillStyle = "#FFFDF9";
+          ctx.strokeStyle = "#9C6644";
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(256, 336, 48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mejillas, ojos y nariz
+          ctx.fillStyle = "#F39B96";
+          ctx.beginPath();
+          ctx.ellipse(222, 344, 10, 6.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(290, 344, 10, 6.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#4A3528";
+          ctx.beginPath();
+          ctx.arc(238, 330, 6.5, 0, Math.PI * 2);
+          ctx.arc(274, 330, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#E88D88";
+          ctx.beginPath();
+          ctx.arc(256, 343, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          const pngUrl = canvas.toDataURL("image/png");
+          const appleLink = document.getElementById("apple-touch-icon");
+          if (appleLink) appleLink.href = pngUrl;
+        } catch (err) {
+          console.error("Error generando ícono:", err);
+        }
+      }, []);
+
+      return null;
+    }
 
     // ============================================================================
     // COMPONENTE DE ÍCONOS SVG AUTÓNOMOS (SIN DEPENDENCIAS EXTERNAS)
@@ -602,44 +733,47 @@
       // Pantalla principal de selección de perfil
       if (!activeProfileKey) {
         return (
-          <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center p-5">
-            <div className="max-w-md w-full bg-white rounded-3xl border border-stone-200 p-7 sm:p-9 shadow-xl text-center space-y-6">
+          <div className="min-h-screen relative flex flex-col items-center justify-center p-5">
+            <PetsCornerBackdrop />
+            <div className="relative z-10 max-w-md w-full bg-white/90 backdrop-blur-md rounded-[2rem] border border-amber-200/80 p-7 sm:p-9 shadow-xl shadow-amber-900/10 text-center space-y-6">
               <div className="space-y-2">
-                <div className="text-4xl sm:text-5xl tracking-tight select-none">🐰❤️🐰</div>
-                <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-                  La Conejera Finanzas
-                </h1>
-                <p className="text-sm text-stone-500 font-medium">
-                  Aquí está todo en un solo lugar
-                </p>
-              </div>
+            <div className="text-4xl sm:text-5xl tracking-tight select-none animate-float">
+              🏡
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
+              La Conejera Family Finance
+            </h1>
+            <p className="text-sm text-stone-500 font-medium">
+              Aquí está todo en un solo lugar
+            </p>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <button
                   type="button"
                   onClick={() => handleSelectProfile("aleja")}
-                  className="group p-5 rounded-3xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
+                  className="group p-5 rounded-3xl bg-gradient-to-br from-rose-400 via-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/20 hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
                 >
-                  <span className="text-4xl bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center">
+                  <span className="text-4xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner">
                     👩🏻
                   </span>
                   <div className="font-extrabold text-lg">Aleja</div>
                   <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">
-                    Ingresar a tu perfil
+                    Entrar a mi espacio
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleSelectProfile("migue")}
-                  className="group p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
+                  className="group p-5 rounded-3xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-blue-700 text-white shadow-md shadow-indigo-500/20 hover:shadow-lg hover:scale-[1.02] transition-all flex flex-col items-center gap-2.5"
                 >
-                  <span className="text-4xl bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center">
+                  <span className="text-4xl bg-white/25 w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner">
                     🧔🏻‍♂️
                   </span>
                   <div className="font-extrabold text-lg">Migue</div>
                   <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">
-                    Ingresar a tu perfil
+                    Entrar a mi espacio
                   </span>
                 </button>
               </div>
@@ -665,26 +799,28 @@
       const myIncomes = extraIncomes.filter((i) => i.owner === activeProfileKey);
 
       return (
-        <div className="min-h-screen bg-stone-50 text-stone-900 pb-14">
+        <div className="min-h-screen relative text-stone-900 pb-24">
+          <PetsCornerBackdrop />
+
           {toastMsg && (
             <div className="fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl">
               {toastMsg}
             </div>
           )}
 
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200">
+          <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-amber-200/70 shadow-2xs">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => handleSelectProfile("")}
                 className="flex items-center gap-2.5 text-left"
               >
-                <span className="text-xl">🐰❤️🐰</span>
+                <span className="text-2xl">🏡</span>
                 <div>
                   <div className="font-black text-sm sm:text-base text-stone-900 leading-tight">
-                    La Conejera Finanzas
+                    La Conejera Family Finance
                   </div>
-                  <div className="text-[11px] text-stone-400">
+                  <div className="text-[11px] text-stone-500">
                     Aquí está todo en un solo lugar
                   </div>
                 </div>
@@ -694,7 +830,7 @@
                 <button
                   type="button"
                   onClick={() => setShowWhatsApp(true)}
-                  className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors"
                 >
                   <Icon name="whatsapp" className="w-4 h-4" />
                   <span className="hidden sm:inline">WhatsApp</span>
@@ -703,7 +839,7 @@
                 <button
                   type="button"
                   onClick={() => handleSelectProfile(otherProfileKey)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors ${
+                  className={`px-3 py-2 rounded-2xl text-xs font-bold border flex items-center gap-1.5 transition-colors ${
                     otherProfileKey === "aleja"
                       ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200"
                       : "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200"
@@ -716,7 +852,7 @@
                 <button
                   type="button"
                   onClick={() => handleSelectProfile("")}
-                  className={`px-3 py-2 rounded-xl text-xs font-extrabold text-white flex items-center gap-1.5 ${
+                  className={`px-3 py-2 rounded-2xl text-xs font-extrabold text-white flex items-center gap-1.5 shadow-xs ${
                     isAleja ? "bg-rose-500" : "bg-indigo-600"
                   }`}
                 >
@@ -735,12 +871,12 @@
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
+                      className={`px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                         isActive
                           ? isAleja
                             ? "bg-rose-500 text-white shadow-xs"
                             : "bg-indigo-600 text-white shadow-xs"
-                          : "text-stone-600 hover:bg-stone-100"
+                          : "text-stone-600 hover:bg-amber-50/80"
                       }`}
                     >
                       <Icon name={tab.icon} className="w-4 h-4" />
@@ -752,7 +888,7 @@
             </div>
           </header>
 
-          <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+          <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-6">
             {activeTab === "finances" && (
               <PersonFinancesTab
                 owner={activeProfileKey}
@@ -1610,36 +1746,36 @@
     }
 
     function QuincenaDropdownSection({ title, day, items, isAleja, onToggle, onDelete }) {
-      const [expanded, setExpanded] = useState(true);
-      const paidCount = items.filter((i) => i.paid).length;
+  const [expanded, setExpanded] = useState(true);
+  const paidCount = items.filter((i) => i.paid).length;
 
-      return (
-        <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
-          <button
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            className="w-full px-5 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
+  return (
+    <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
+      <button
+        type="button"
+        onClick={() => setExpanded(!expanded)}
+        className="w-full px-5 py-4 flex items-center justify-between bg-stone-50/70 hover:bg-stone-100/70 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <span
+            className={`w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center text-white ${
+              isAleja ? "bg-rose-500" : "bg-indigo-600"
+            }`}
           >
-            <div className="flex items-center gap-3">
-              <span
-                className={`w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center text-white ${
-                  isAleja ? "bg-rose-500" : "bg-indigo-600"
-                }`}
-              >
-                {day}
-              </span>
-              <div className="text-left">
-                <h3 className="font-bold text-sm sm:text-base text-stone-900">{title}</h3>
-                <p className="text-xs text-stone-500">
-                  {paidCount} de {items.length} pagados
-                </p>
-              </div>
-            </div>
-            <Icon name={expanded ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500" />
-          </button>
+            {day}
+          </span>
+          <div className="text-left">
+            <h3 className="font-bold text-sm sm:text-base text-stone-900">{title}</h3>
+            <p className="text-xs text-stone-500">
+              {paidCount} de {items.length} pagados
+            </p>
+          </div>
+        </div>
+        <Icon name={expanded ? "chevronUp" : "chevronDown"} className="w-5 h-5 text-stone-500" />
+      </button>
 
-          {expanded && (
-            <div className="divide-y divide-stone-100 max-h-[460px] overflow-y-auto">
+      {expanded && (
+        <div className="divide-y divide-stone-100 max-h-[460px] overflow-y-auto">
               {items.length === 0 ? (
                 <div className="p-6 text-center text-xs text-stone-400">
                   No hay responsabilidades registradas para el día {day}.
@@ -2847,6 +2983,23 @@
         }
       };
 
+      const handleDeleteProject = async () => {
+        if (!user || !fb || !selectedProject) return;
+        const { sdk, db } = fb;
+        const projectToDelete = selectedProject;
+        try {
+          const matchingItems = items.filter((i) => (i.projectName || "").trim() === projectToDelete);
+          for (const item of matchingItems) {
+            await sdk.deleteDoc(sdk.doc(db, ...basePublicPath, "tripItems", item.id));
+          }
+          setCustomProjects((prev) => prev.filter((p) => p !== projectToDelete));
+          setSelectedProject("");
+          showToast(`🗑️ Proyecto "${projectToDelete}" eliminado`);
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
       return (
         <div className="space-y-6">
           <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-4 shadow-sm">
@@ -2861,14 +3014,26 @@
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowNewProjectInput(!showNewProjectInput)}
-                className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"
-              >
-                <Icon name="plus" className="w-4 h-4" />
-                Crear Nuevo Proyecto
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedProject && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteProject}
+                    className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors"
+                  >
+                    <Icon name="trash" className="w-4 h-4" />
+                    Eliminar Proyecto
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowNewProjectInput(!showNewProjectInput)}
+                  className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"
+                >
+                  <Icon name="plus" className="w-4 h-4" />
+                  Crear Nuevo Proyecto
+                </button>
+              </div>
             </div>
 
             {showNewProjectInput && (
@@ -3089,7 +3254,7 @@
         const curPeriod = `${curYear}_${curMonth}`;
 
         const lines = [];
-        lines.push(`🐰 *LA CONEJERA FINANZAS — ${curMonth} ${curYear} (Quincena ${quincenaFilter})*`);
+        lines.push(`🏡 *LA CONEJERA FAMILY FINANCE — ${curMonth} ${curYear} (Quincena ${quincenaFilter})*`);
         lines.push("");
 
         const buildPersonSection = (ownerKey, label) => {
